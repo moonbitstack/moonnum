@@ -8,10 +8,5 @@ import {
 }
 
 options(
-  link: {
-    "js": {
-      "exports": [ "expand", "pi", "format", "dissect" ],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )
