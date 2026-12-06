@@ -1,0 +1,78 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonnum/iv"
+
+import {
+  "moonbitstack/moonnum",
+}
+
+// Values
+pub let empty : Iv
+
+pub let entire : Iv
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) struct Ball {
+  mid : @moonnum.BigFloat
+  rad : @moonnum.BigFloat
+}
+pub fn Ball::add(Self, Self, ctx? : @moonnum.Context) -> Self
+pub fn Ball::contains(Self, @moonnum.BigFloat) -> Bool
+pub fn Ball::mul(Self, Self, ctx? : @moonnum.Context) -> Self
+pub fn Ball::new(@moonnum.BigFloat, rad? : @moonnum.BigFloat) -> Self
+
+#derive(Eq)
+pub(all) struct DecIv {
+  iv : Iv
+  deco : Deco
+}
+pub fn DecIv::add(Self, Self) -> Self
+pub fn DecIv::div(Self, Self) -> Self
+pub fn DecIv::new(Iv, deco? : Deco) -> Self
+pub fn DecIv::sqrt(Self) -> Self
+
+#derive(Compare, Eq)
+pub(all) enum Deco {
+  Ill
+  Trv
+  Def
+  Dac
+  Com
+}
+
+#derive(Eq)
+pub(all) struct Iv {
+  lo : Double
+  hi : Double
+}
+pub fn Iv::abs(Self) -> Self
+pub fn Iv::add(Self, Self) -> Self
+pub fn Iv::contains(Self, Double) -> Bool
+pub fn Iv::cos(Self) -> Self
+pub fn Iv::div(Self, Self) -> Self
+pub fn Iv::exp(Self) -> Self
+pub fn Iv::hull(Self, Self) -> Self
+pub fn Iv::is_empty(Self) -> Bool
+pub fn Iv::ln(Self) -> Self
+pub fn Iv::meet(Self, Self) -> Self
+pub fn Iv::mid(Self) -> Double
+pub fn Iv::mul(Self, Self) -> Self
+pub fn Iv::neg(Self) -> Self
+pub fn Iv::new(Double, Double) -> Self
+pub fn Iv::point(Double) -> Self
+pub fn Iv::rad(Self) -> Double
+pub fn Iv::sin(Self) -> Self
+pub fn Iv::sqrt(Self) -> Self
+pub fn Iv::sub(Self, Self) -> Self
+pub fn Iv::wid(Self) -> Double
+pub impl Add for Iv
+pub impl Div for Iv
+pub impl Mul for Iv
+pub impl Neg for Iv
+pub impl Sub for Iv
+
+// Type aliases
+
+// Traits

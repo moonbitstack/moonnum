@@ -1,0 +1,94 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonnum/alg"
+
+import {
+  "moonbitlang/core/bigint",
+  "moonbitstack/moonnum",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) struct Gauss {
+  re : @bigint.BigInt
+  im : @bigint.BigInt
+}
+pub fn Gauss::add(Self, Self) -> Self
+pub fn Gauss::conj(Self) -> Self
+pub fn Gauss::div_rem(Self, Self) -> (Self, Self) raise @moonnum.Refused
+pub fn Gauss::gcd(Self, Self) -> Self
+pub fn Gauss::mul(Self, Self) -> Self
+pub fn Gauss::neg(Self) -> Self
+pub fn Gauss::new(@bigint.BigInt, @bigint.BigInt) -> Self
+pub fn Gauss::norm(Self) -> @bigint.BigInt
+pub fn Gauss::sub(Self, Self) -> Self
+pub impl Add for Gauss
+pub impl Mul for Gauss
+pub impl Neg for Gauss
+pub impl Sub for Gauss
+pub impl Ring for Gauss
+
+#derive(Eq)
+pub struct Mod {
+  val : @bigint.BigInt
+  modulus : @bigint.BigInt
+}
+pub fn Mod::add(Self, Self) -> Self raise @moonnum.Refused
+pub fn Mod::inv(Self) -> Self raise @moonnum.Refused
+pub fn Mod::mul(Self, Self) -> Self raise @moonnum.Refused
+pub fn Mod::new(@bigint.BigInt, @bigint.BigInt) -> Self raise @moonnum.Refused
+pub fn Mod::pow(Self, @bigint.BigInt) -> Self raise @moonnum.Refused
+pub fn Mod::sub(Self, Self) -> Self raise @moonnum.Refused
+
+#derive(Eq)
+pub struct Poly[T] {
+  coeffs : Array[T]
+}
+pub fn[T : Ring + Eq] Poly::add(Self[T], Self[T]) -> Self[T]
+pub fn[T] Poly::degree(Self[T]) -> Int32
+pub fn[T : Field + Eq] Poly::div_rem(Self[T], Self[T]) -> (Self[T], Self[T]) raise @moonnum.Refused
+pub fn[T : Ring] Poly::eval(Self[T], T) -> T
+pub fn[T : Ring + Eq] Poly::mul(Self[T], Self[T]) -> Self[T]
+pub fn[T : Ring + Eq] Poly::new(Array[T]) -> Self[T]
+pub fn[T : Ring + Eq] Poly::sub(Self[T], Self[T]) -> Self[T]
+
+// Type aliases
+
+// Traits
+pub(open) trait Field : Ring {
+  fn f_div(Self, Self) -> Self raise @moonnum.Refused
+}
+pub impl Field for @moonnum.Fraction
+
+pub(open) trait Group : Monoid {
+  fn invert(Self) -> Self
+}
+
+pub(open) trait Monoid : Semigroup {
+  fn empty() -> Self
+}
+
+pub(open) trait Normed {
+  fn norm_val(Self) -> Double
+}
+
+pub(open) trait OrderedField : Field + Compare {
+}
+pub impl OrderedField for @moonnum.Fraction
+
+pub(open) trait Ring {
+  fn zero() -> Self
+  fn one() -> Self
+  fn r_add(Self, Self) -> Self
+  fn r_sub(Self, Self) -> Self
+  fn r_mul(Self, Self) -> Self
+  fn r_neg(Self) -> Self
+}
+pub impl Ring for @moonnum.Fraction
+
+pub(open) trait Semigroup {
+  fn op_combine(Self, Self) -> Self
+}

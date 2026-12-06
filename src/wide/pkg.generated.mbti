@@ -1,0 +1,104 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonnum/wide"
+
+import {
+  "moonbitlang/core/bigint",
+  "moonbitstack/moonnum",
+  "moonbitstack/moonnum/flag",
+}
+
+// Values
+pub let u128_max : U128
+
+// Errors
+
+// Types and methods
+#derive(Compare, Eq)
+pub struct I128 {
+  inner : @bigint.BigInt
+}
+pub fn I128::add_out(Self, Self) -> @flag.Out[Self]
+pub fn I128::div_rem(Self, Self) -> (Self, Self) raise @moonnum.Refused
+pub fn I128::mul_out(Self, Self) -> @flag.Out[Self]
+pub fn I128::of_bigint(@bigint.BigInt) -> Self
+pub fn I128::of_bigint_out(@bigint.BigInt) -> @flag.Out[Self]
+pub fn I128::of_int(Int32) -> Self
+pub fn I128::parse(StringView) -> Self raise @moonnum.Refused
+pub fn I128::sub_out(Self, Self) -> @flag.Out[Self]
+pub fn I128::to_bigint(Self) -> @bigint.BigInt
+pub fn I128::to_string(Self) -> String
+pub impl Add for I128
+pub impl Mul for I128
+pub impl Neg for I128
+pub impl Show for I128
+pub impl Sub for I128
+
+#derive(Compare, Eq)
+pub struct I256 {
+  inner : @bigint.BigInt
+}
+pub fn I256::add_out(Self, Self) -> @flag.Out[Self]
+pub fn I256::div_rem(Self, Self) -> (Self, Self) raise @moonnum.Refused
+pub fn I256::mul_out(Self, Self) -> @flag.Out[Self]
+pub fn I256::of_bigint(@bigint.BigInt) -> Self
+pub fn I256::of_bigint_out(@bigint.BigInt) -> @flag.Out[Self]
+pub fn I256::of_int(Int32) -> Self
+pub fn I256::parse(StringView) -> Self raise @moonnum.Refused
+pub fn I256::sub_out(Self, Self) -> @flag.Out[Self]
+pub fn I256::to_bigint(Self) -> @bigint.BigInt
+pub fn I256::to_string(Self) -> String
+pub impl Add for I256
+pub impl Mul for I256
+pub impl Neg for I256
+pub impl Show for I256
+pub impl Sub for I256
+
+#derive(Compare, Eq)
+pub struct U128 {
+  inner : @bigint.BigInt
+}
+pub fn U128::add_out(Self, Self) -> @flag.Out[Self]
+pub fn U128::bit_and(Self, Self) -> Self
+pub fn U128::bit_or(Self, Self) -> Self
+pub fn U128::bit_xor(Self, Self) -> Self
+pub fn U128::div_rem(Self, Self) -> (Self, Self) raise @moonnum.Refused
+pub fn U128::mul_out(Self, Self) -> @flag.Out[Self]
+pub fn U128::of_bigint(@bigint.BigInt) -> Self
+pub fn U128::of_bigint_out(@bigint.BigInt) -> @flag.Out[Self]
+pub fn U128::of_int(Int32) -> Self
+pub fn U128::parse(StringView) -> Self raise @moonnum.Refused
+pub fn U128::saturating_add(Self, Self) -> Self
+pub fn U128::saturating_sub(Self, Self) -> Self
+pub fn U128::sub_out(Self, Self) -> @flag.Out[Self]
+pub fn U128::to_bigint(Self) -> @bigint.BigInt
+pub fn U128::to_string(Self) -> String
+pub fn U128::wrapping_add(Self, Self) -> Self
+pub fn U128::wrapping_mul(Self, Self) -> Self
+pub fn U128::wrapping_sub(Self, Self) -> Self
+pub impl Add for U128
+pub impl Mul for U128
+pub impl Show for U128
+pub impl Sub for U128
+
+#derive(Compare, Eq)
+pub struct U256 {
+  inner : @bigint.BigInt
+}
+pub fn U256::add_out(Self, Self) -> @flag.Out[Self]
+pub fn U256::div_rem(Self, Self) -> (Self, Self) raise @moonnum.Refused
+pub fn U256::mul_out(Self, Self) -> @flag.Out[Self]
+pub fn U256::of_bigint(@bigint.BigInt) -> Self
+pub fn U256::of_bigint_out(@bigint.BigInt) -> @flag.Out[Self]
+pub fn U256::of_int(Int32) -> Self
+pub fn U256::parse(StringView) -> Self raise @moonnum.Refused
+pub fn U256::sub_out(Self, Self) -> @flag.Out[Self]
+pub fn U256::to_bigint(Self) -> @bigint.BigInt
+pub fn U256::to_string(Self) -> String
+pub impl Add for U256
+pub impl Mul for U256
+pub impl Show for U256
+pub impl Sub for U256
+
+// Type aliases
+
+// Traits

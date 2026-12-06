@@ -294,14 +294,23 @@ Division is a function and not an operator (`Fraction::divide`,
 `Complex::divide`) because MoonBit's `Div` trait cannot raise, and a numeric
 library that panics on zero is worse than one that says so.
 
+## Subpackages
+
+| Package | What it provides |
+|:--|:--|
+| `moonnum/flag` | `Flags` and `Out[T]` for explicit IEEE 754/1788 status flags |
+| `moonnum/fp` | `F16` (binary16), `Bf16`, `F8E4M3`, `F8E5M2`, and `F128` (binary128) |
+| `moonnum/wide` | Fixed-width `U128`, `I128`, `U256`, `I256` with checked, wrapping, and saturating ops |
+| `moonnum/dec` | Arbitrary-precision decimal floating point `Dec` with `DecCtx` |
+| `moonnum/iv` | Outward-rounded `Iv`, decorated `DecIv`, and arbitrary-precision `Ball` |
+| `moonnum/alg` | `Semigroup`..`OrderedField` traits, `Mod` ($\mathbb{Z}/n\mathbb{Z}$), `Gauss` ($\mathbb{Z}[i]$), and `Poly[T]` |
+
 ## What this is not
 
-- **Not a decimal type.** `Decimal` has a context, signals and rounding modes;
-  that is a different problem.
 - **Not a bignum encoding.** Variable-length integer encodings live elsewhere.
 - **Not complex math.** `cmath`'s functions are out until something needs them.
 - **Not a fifth kind in `Number`.** The tower's kinds are widthless, and a
-  `BigFloat` is only as good as the width it carries, so it stands beside the
+  `BigFloat` or `Dec` carries its own context, so it stands beside the
   tower rather than in it.
 
 ## Documentation

@@ -1,0 +1,86 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonnum/fp"
+
+import {
+  "moonbitlang/core/bigint",
+  "moonbitstack/moonnum",
+  "moonbitstack/moonnum/flag",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) struct Bf16 {
+  bits : UInt32
+}
+pub fn Bf16::add(Self, Self) -> Self
+pub fn Bf16::div(Self, Self) -> Self
+pub fn Bf16::from_bits(UInt32) -> Self
+pub fn Bf16::mul(Self, Self) -> Self
+pub fn Bf16::of_f32(Float) -> Self
+pub fn Bf16::of_f32_out(Float) -> @flag.Out[Self]
+pub fn Bf16::of_f64(Double) -> Self
+pub fn Bf16::sub(Self, Self) -> Self
+pub fn Bf16::to_bits(Self) -> UInt32
+pub fn Bf16::to_f32(Self) -> Float
+pub fn Bf16::to_f64(Self) -> Double
+
+#derive(Eq)
+pub struct F128 {
+  inner : @moonnum.BigFloat
+}
+pub fn F128::add(Self, Self) -> Self
+pub fn F128::div(Self, Self) -> Self
+pub fn F128::div_out(Self, Self) -> @flag.Out[Self]
+pub fn F128::mul(Self, Self) -> Self
+pub fn F128::of_bigint(@bigint.BigInt) -> Self
+pub fn F128::of_f64(Double) -> Self
+pub fn F128::parse(StringView) -> Self raise @moonnum.Refused
+pub fn F128::sqrt(Self) -> Self
+pub fn F128::sub(Self, Self) -> Self
+pub fn F128::to_f64(Self) -> Double
+pub fn F128::to_string(Self) -> String
+pub impl Add for F128
+pub impl Div for F128
+pub impl Mul for F128
+pub impl Show for F128
+pub impl Sub for F128
+
+#derive(Eq)
+pub(all) struct F16 {
+  bits : UInt32
+}
+pub fn F16::add(Self, Self) -> Self
+pub fn F16::div(Self, Self) -> Self
+pub fn F16::from_bits(UInt32) -> Self
+pub fn F16::mul(Self, Self) -> Self
+pub fn F16::of_f64(Double) -> Self
+pub fn F16::of_f64_out(Double) -> @flag.Out[Self]
+pub fn F16::sub(Self, Self) -> Self
+pub fn F16::to_bits(Self) -> UInt32
+pub fn F16::to_f64(Self) -> Double
+
+#derive(Eq)
+pub(all) struct F8E4M3 {
+  bits : UInt32
+}
+pub fn F8E4M3::from_bits(UInt32) -> Self
+pub fn F8E4M3::of_f64(Double) -> Self
+pub fn F8E4M3::to_bits(Self) -> UInt32
+pub fn F8E4M3::to_f64(Self) -> Double
+
+#derive(Eq)
+pub(all) struct F8E5M2 {
+  bits : UInt32
+}
+pub fn F8E5M2::from_bits(UInt32) -> Self
+pub fn F8E5M2::of_f64(Double) -> Self
+pub fn F8E5M2::to_bits(Self) -> UInt32
+pub fn F8E5M2::to_f64(Self) -> Double
+
+// Type aliases
+
+// Traits

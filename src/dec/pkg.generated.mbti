@@ -1,0 +1,59 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonnum/dec"
+
+import {
+  "moonbitlang/core/bigint",
+  "moonbitstack/moonnum",
+  "moonbitstack/moonnum/flag",
+}
+
+// Values
+pub let default_ctx : DecCtx
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub struct Dec {
+  sign : Int32
+  coeff : @bigint.BigInt
+  exp : Int32
+  kind : @moonnum.Kind
+}
+pub fn Dec::abs(Self) -> Self
+pub fn Dec::add(Self, Self) -> Self
+pub fn Dec::add_out(Self, Self, ctx? : DecCtx) -> @flag.Out[Self]
+pub fn Dec::div(Self, Self) -> Self
+pub fn Dec::div_out(Self, Self, ctx? : DecCtx) -> @flag.Out[Self]
+pub fn Dec::fma_out(Self, Self, Self, ctx? : DecCtx) -> @flag.Out[Self]
+pub fn Dec::mul(Self, Self) -> Self
+pub fn Dec::mul_out(Self, Self, ctx? : DecCtx) -> @flag.Out[Self]
+pub fn Dec::neg(Self) -> Self
+pub fn Dec::of_bigint(@bigint.BigInt, exp? : Int32) -> Self
+pub fn Dec::of_int(Int32) -> Self
+pub fn Dec::parse(StringView) -> Self raise @moonnum.Refused
+pub fn Dec::quantize_out(Self, Self, ctx? : DecCtx) -> @flag.Out[Self]
+pub fn Dec::sqrt_out(Self, ctx? : DecCtx) -> @flag.Out[Self]
+pub fn Dec::sub(Self, Self) -> Self
+pub fn Dec::sub_out(Self, Self, ctx? : DecCtx) -> @flag.Out[Self]
+pub fn Dec::to_string(Self) -> String
+pub fn Dec::zero() -> Self
+pub impl Add for Dec
+pub impl Div for Dec
+pub impl Mul for Dec
+pub impl Neg for Dec
+pub impl Show for Dec
+pub impl Sub for Dec
+
+#derive(Eq)
+pub(all) struct DecCtx {
+  prec : Int32
+  round : @moonnum.Rounding
+  emin : Int32
+  emax : Int32
+}
+pub fn DecCtx::new(prec? : Int32, round? : @moonnum.Rounding, emin? : Int32, emax? : Int32) -> Self
+
+// Type aliases
+
+// Traits

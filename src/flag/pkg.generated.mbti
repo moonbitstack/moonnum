@@ -1,0 +1,43 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonnum/flag"
+
+// Values
+pub let div_zero : Flags
+
+pub let inexact : Flags
+
+pub let invalid : Flags
+
+pub let none : Flags
+
+pub let overflow : Flags
+
+pub let subnormal : Flags
+
+pub let underflow : Flags
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) struct Flags {
+  bits : Int32
+}
+pub fn Flags::has(Self, Self) -> Bool
+pub fn Flags::is_exact(Self) -> Bool
+pub fn Flags::merge(Self, Self) -> Self
+pub impl Show for Flags
+
+#derive(Eq)
+pub(all) struct Out[T] {
+  val : T
+  flags : Flags
+}
+pub fn[T, U] Out::and_then(Self[T], (T) -> Self[U]) -> Self[U]
+pub fn[T] Out::exact(T) -> Self[T]
+pub fn[T, U] Out::map(Self[T], (T) -> U) -> Self[U]
+pub fn[T] Out::with_flags(T, Flags) -> Self[T]
+
+// Type aliases
+
+// Traits
