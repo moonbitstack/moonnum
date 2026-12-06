@@ -280,6 +280,42 @@
     </div>
   </section>
 
+  <section id="subpackages">
+    <div class="wrap">
+      <h2>Six subpackages, one tower</h2>
+      <p>
+        Beyond arbitrary-precision numbers, <code>moonnum</code> ships six
+        focused subpackages for hardware/AI floats, fixed-width wide integers,
+        decimal floating point, verified interval enclosures, and algebraic
+        structures — all sharing explicit status flags in <code>moonnum/flag</code>.
+      </p>
+      <div class="pair">
+        <div>
+          <div class="label">moonbit</div>
+<pre><code>let h = @fp.F16::of_f64(1.5)
+let u = @wide.U128::of_int(1) + @wide.U128::of_int(41)
+let d = @dec.Dec::parse("0.1") + @dec.Dec::parse("0.2")
+let iv = @iv.Iv::new(1.0, 2.0).mul(@iv.Iv::new(3.0, 4.0))
+let m = @alg.Mod::new(3N, 7N).inv()</code></pre>
+        </div>
+        <div>
+          <div class="label">subpackages</div>
+<pre><code>moonnum/flag  Flags, Out[T]
+moonnum/fp    F16, Bf16, F8E4M3, F8E5M2, F128
+moonnum/wide  U128, I128, U256, I256
+moonnum/dec   Dec, DecCtx
+moonnum/iv    Iv, DecIv, Deco, Ball
+moonnum/alg   Ring, Field, Mod, Gauss, Poly</code></pre>
+        </div>
+      </div>
+      <p>
+        Explore them in <a href="guide.html#subpackages">the guide</a>, inspect
+        every signature in <a href="api.html#flag">the API reference</a>, or
+        test them live in <a href="playground.html">the playground</a>.
+      </p>
+    </div>
+  </section>
+
   <section>
     <div class="wrap">
       <h2>Failure is a value</h2>

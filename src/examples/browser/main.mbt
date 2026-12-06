@@ -73,3 +73,69 @@ pub fn dissect(text : String) -> String {
   out.write_string("whole number    " + whole)
   out.to_string()
 }
+
+///|
+/// Convert a decimal/float string into F16, Bf16, F8E4M3, F128 and wide 128-bit integers.
+#export_name("inspect_subtypes")
+pub fn inspect_subtypes(text : String) -> String {
+  let d = @moonnum.parse_float(text) catch {
+    (err : @moonnum.Refused) => return err.to_string()
+  }
+  let f16 = @fp.F16::of_f64(d)
+  let bf16 = @fp.Bf16::of_f32(Float::from_double(d))
+  let f8 = @fp.F8E4M3::of_f64(d)
+  let f128 = @fp.F128::of_f64(d)
+  let n = @moonnum.round_big(d) catch {
+    (err : @moonnum.Refused) => return err.to_string()
+  }
+  let u128 = @wide.U128::of_bigint_out(n)
+  let out = StringBuilder()
+  out.write_string("F16             " + f16.to_f64().to_string() + "\n")
+  out.write_string("Bf16            " + bf16.to_f64().to_string() + "\n")
+  out.write_string("F8E4M3          " + f8.to_f64().to_string() + "\n")
+  out.write_string("F128            " + f128.to_string() + "\n")
+  out.write_string(
+    "U128(round)     " +
+    u128.val.to_string() +
+    " (exact=" +
+    u128.flags.is_exact().to_string() +
+    ")",
+  )
+  out.to_string()
+}
+
+///|
+/// Evaluate Dec addition, interval product, and modular inverse from string inputs.
+#export_name("eval_subpackages")
+pub fn eval_subpackages(
+  a_text : String,
+  b_text : String,
+  mod_p : Int32,
+) -> String {
+  let da = @dec.Dec::parse(a_text) catch {
+    (err : @moonnum.Refused) => return err.to_string()
+  }
+  let db = @dec.Dec::parse(b_text) catch {
+    (err : @moonnum.Refused) => return err.to_string()
+  }
+  let fa = @moonnum.parse_float(a_text) catch { _ => 0.0 }
+  let fb = @moonnum.parse_float(b_text) catch { _ => 0.0 }
+  let lo = if fa < fb { fa } else { fb }
+  let hi = if fa > fb { fa } else { fb }
+  let iv = @iv.Iv::new(lo, hi)
+  let sq = iv.mul(iv)
+  let p = @bigint.BigInt::from_int(if mod_p <= 1 { 7 } else { mod_p })
+  let m = @alg.Mod::new(@bigint.BigInt::from_int(3), p) catch {
+    (err : @moonnum.Refused) => return err.to_string()
+  }
+  let inv = m.inv() catch {
+    (err : @moonnum.Refused) => return "mod inv refused: " + err.to_string()
+  }
+  let out = StringBuilder()
+  out.write_string("Dec(a + b)      " + (da + db).to_string() + "\n")
+  out.write_string(
+    "Iv([a,b]^2)     [" + sq.lo.to_string() + ", " + sq.hi.to_string() + "]\n",
+  )
+  out.write_string("Mod(3, " + p.to_string() + ")^-1   " + inv.val.to_string())
+  out.to_string()
+}

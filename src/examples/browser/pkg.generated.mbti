@@ -4,9 +4,13 @@ package "moonbitstack/moonnum/examples/browser"
 // Values
 pub fn dissect(String) -> String
 
+pub fn eval_subpackages(String, String, Int32) -> String
+
 pub fn expand(Int32, Int32, Int32) -> String
 
 pub fn format(String, String) -> String
+
+pub fn inspect_subtypes(String) -> String
 
 pub fn pi(Int32) -> String
 

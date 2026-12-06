@@ -160,4 +160,27 @@ test "the wider field at any width" {
   real type owes an IEEE 754 consumer. The value is one promotion away —
   `x.to_complex().sqrt(context=c)` — and `BigComplex` carries the principal
   branches, with the cut read from above because nothing here can spell a signed
-  zero.
+  zeros.
+
+## Subpackages (0.4.0)
+
+| Subpackage | Key types | Purpose |
+|:--|:--|:--|
+| `moonnum/flag` | `Flags`, `Out[T]` | Explicit IEEE-style status flags (`inexact`, `overflow`, `underflow`, `div_zero`, `invalid`, `subnormal`) |
+| `moonnum/fp` | `F16`, `Bf16`, `F8E4M3`, `F8E5M2`, `F128` | Half, bfloat16, 8-bit AI floats, and quadruple precision |
+| `moonnum/wide` | `U128`, `I128`, `U256`, `I256` | Fixed-width 128-bit and 256-bit integers with overflow flags |
+| `moonnum/dec` | `Dec`, `DecCtx` | Base-10 floating point with precision/rounding contexts |
+| `moonnum/iv` | `Iv`, `DecIv`, `Deco`, `Ball` | Interval and arbitrary-precision ball enclosure arithmetic |
+| `moonnum/alg` | `Ring`, `Field`, `Mod`, `Gauss`, `Poly[T]` | Algebraic traits, modular integers, Gaussian integers, polynomials |
+
+```moonbit
+test "subpackages overview" {
+  let h = @fp.F16::of_f64(1.5)
+  assert_eq(h.to_f64(), 1.5)
+  let out = @wide.u128_max.add_out(@wide.U128::of_int(1))
+  assert_true(out.flags.has(@flag.overflow))
+  assert_eq((@dec.Dec::parse("0.1") + @dec.Dec::parse("0.2")).to_string(), "0.3")
+  assert_true(@iv.Iv::new(1.0, 2.0).mul(@iv.Iv::new(3.0, 4.0)).contains(5.5))
+  assert_eq(@alg.Mod::new(3N, 7N).inv().val, 5N)
+}
+```

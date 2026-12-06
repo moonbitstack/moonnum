@@ -117,6 +117,45 @@
       <p class="took" id="dissect-out-took"></p>
     </section>
 
+    <section class="panel">
+      <div class="label">five</div>
+      <h3>IEEE / AI floats &amp; U128</h3>
+      <p>
+        Convert a value into <code>F16</code>, <code>Bf16</code>,
+        <code>F8E4M3</code>, <code>F128</code>, and <code>U128</code> using
+        <code>moonnum/fp</code> and <code>moonnum/wide</code>.
+      </p>
+      <div class="controls">
+        <label>value
+          <input id="subtype-value" type="text" value="1.5" class="wide">
+        </label>
+      </div>
+      <pre class="out" id="subtype-out" aria-live="polite"></pre>
+      <p class="took" id="subtype-out-took"></p>
+    </section>
+
+    <section class="panel">
+      <div class="label">six</div>
+      <h3>Decimal, interval &amp; modular algebra</h3>
+      <p>
+        Exact decimal addition (<code>Dec</code>), interval squaring
+        (<code>Iv</code>), and modular inverse (<code>Mod</code>).
+      </p>
+      <div class="controls">
+        <label>a
+          <input id="sub-a" type="text" value="0.1" class="wide">
+        </label>
+        <label>b
+          <input id="sub-b" type="text" value="0.2" class="wide">
+        </label>
+        <label>modulus
+          <input id="sub-p" type="text" value="7" inputmode="numeric">
+        </label>
+      </div>
+      <pre class="out" id="sub-out" aria-live="polite"></pre>
+      <p class="took" id="sub-out-took"></p>
+    </section>
+
   </div>
 
   <p class="note">

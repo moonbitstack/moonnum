@@ -67,6 +67,15 @@ GROUPS = [
     ("Errors", "One type, four cases.", ["Refused"]),
 ]
 
+SUBPACKAGES = [
+    ("flag", "Explicit status flags", "IEEE-754 style status flags (`Flags`) and flag-carrying results (`Out[T]`)."),
+    ("fp", "IEEE and AI floats", "Half-precision (`F16`), bfloat16 (`Bf16`), 8-bit (`F8E4M3`, `F8E5M2`), and quadruple-precision (`F128`)."),
+    ("wide", "Fixed-width wide integers", "Two's-complement 128-bit and 256-bit integers (`U128`, `I128`, `U256`, `I256`) with carry and overflow flags."),
+    ("dec", "Decimal floating point", "Base-10 floating point (`Dec`) with configurable precision, exponent bounds, and rounding (`DecCtx`)."),
+    ("iv", "Intervals and balls", "Verified enclosure arithmetic: real intervals (`Iv`), decorated intervals (`DecIv`, `Deco`), and arbitrary-precision balls (`Ball`)."),
+    ("alg", "Algebraic structures", "Algebra traits (`Semigroup`, `Monoid`, `Group`, `Ring`, `Field`, `OrderedField`, `Normed`), modular integers (`Mod`), Gaussian integers (`Gauss`), and polynomials (`Poly[T]`)."),
+]
+
 # What a trait buys the reader, in the spelling they will write. The promoted
 # methods (`Complex::add`, `Fraction::op_lt`, ...) are real public functions but
 # rendering thirty-two entries called `add` would bury the reference; naming the
@@ -142,15 +151,15 @@ TAIL = """</article>
 """
 
 
-def read_mbti() -> list[tuple[str, str]]:
+def read_mbti(mbti_path: Path = MBTI) -> list[tuple[str, str]]:
     """Public declarations, as (name, signature-text) pairs."""
-    text = MBTI.read_text(encoding="utf-8")
+    text = mbti_path.read_text(encoding="utf-8")
     entries: list[tuple[str, str]] = []
     lines = text.splitlines()
     index = 0
     while index < len(lines):
         line = lines[index]
-        if line.startswith(("pub fn ", "pub(all) ", "pub struct ")):
+        if line.startswith(("pub fn ", "pub(all) ", "pub struct ", "pub let ", "pub trait ")):
             chunk = [line]
             # A declaration runs until its brackets and braces balance, which for
             # a struct or an enum is several lines and has to be counted over the
@@ -173,9 +182,9 @@ def balanced(chunk: list[str]) -> bool:
     return joined.count("(") == joined.count(")") and joined.count("{") == joined.count("}")
 
 
-def read_traits() -> dict[str, list[str]]:
+def read_traits(mbti_path: Path = MBTI) -> dict[str, list[str]]:
     """Which traits each type implements: `{"Complex": ["Add", ...]}`."""
-    text = MBTI.read_text(encoding="utf-8")
+    text = mbti_path.read_text(encoding="utf-8")
     traits: dict[str, list[str]] = {}
     for match in re.finditer(r"^pub impl (\w+) for (\w+)$", text, re.M):
         trait, type_name = match.group(1), match.group(2)
@@ -201,21 +210,24 @@ def render_traits(type_name: str, traits: list[str]) -> str:
 
 def declaration_name(signature: str) -> str | None:
     first = signature.splitlines()[0]
-    match = re.match(r"pub fn ([A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)?)", first)
+    match = re.match(r"pub fn(?:\[[^\]]+\])? ([A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)?)", first)
+    if match:
+        return match.group(1)
+    match = re.match(r"pub let ([A-Za-z0-9_]+)", first)
     if match:
         return match.group(1)
     match = re.match(
-        r"pub(?:\(all\))? (?:struct|enum|suberror) ([A-Za-z0-9_]+)", first)
+        r"pub(?:\(all\))? (?:struct|enum|suberror|trait) ([A-Za-z0-9_]+)", first)
     if match:
         return match.group(1)
     return None
 
 
-def read_docs() -> dict[str, str]:
+def read_docs(src_dir: Path = SRC) -> dict[str, str]:
     """Doc comments, keyed by the name they document."""
     docs: dict[str, str] = {}
-    for path in sorted(SRC.glob("*.mbt")):
-        if path.name.startswith("__"):
+    for path in sorted(src_dir.glob("*.mbt")):
+        if path.name.startswith("__") or path.name.endswith("_wbtest.mbt"):
             continue
         lines = path.read_text(encoding="utf-8").splitlines()
         buffer: list[str] = []
@@ -330,6 +342,25 @@ def main() -> int:
             continue
         anchor = group.lower().replace(" ", "-")
         jump.append(f'<a href="#{anchor}">{html.escape(group)}</a>')
+    sub_sections = []
+    for pkg, title, blurb in SUBPACKAGES:
+        sub_mbti = SRC / pkg / "pkg.generated.mbti"
+        if not sub_mbti.exists():
+            continue
+        sub_entries = [
+            (n, s) for n, s in read_mbti(sub_mbti)
+            if n.split("::")[-1] not in TRAIT_METHODS
+        ]
+        if not sub_entries:
+            continue
+        sub_docs = read_docs(SRC / pkg)
+        sub_traits = read_traits(sub_mbti)
+        sub_types = {
+            n for n, s in sub_entries
+            if s.startswith(("pub(all) ", "pub struct "))
+        }
+        sub_sections.append((pkg, title, blurb, sub_entries, sub_docs, sub_traits, sub_types))
+        jump.append(f'<a href="#{pkg}">moonnum/{html.escape(pkg)}</a>')
     body.append('<nav class="jump">' + "".join(jump) + "</nav>")
     body.append("")
 
@@ -355,6 +386,24 @@ def main() -> int:
         body.append("</section>")
         body.append("")
 
+    for pkg, title, blurb, sub_entries, sub_docs, sub_traits, sub_types in sub_sections:
+        body.append(f'<section class="api-group" id="{pkg}">')
+        body.append(f"<h2>{html.escape(title)} (<code>moonnum/{html.escape(pkg)}</code>)</h2>")
+        body.append(f'<p class="lede">{render_doc(blurb)}</p>')
+        for name, signature in sub_entries:
+            doc = sub_docs.get(name, "")
+            body.append('<div class="item">')
+            body.append(
+                '<p class="sig">' + render_signature(signature, name) + "</p>"
+            )
+            if doc:
+                body.append('<div class="doc">' + render_doc(doc) + "</div>")
+            if name in sub_types:
+                body.append(render_traits(name, sub_traits.get(name, [])))
+            body.append("</div>")
+        body.append("</section>")
+        body.append("")
+
     body.append(TAIL)
     OUT.write_text("\n".join(body), encoding="utf-8", newline="\n")
 
@@ -363,8 +412,8 @@ def main() -> int:
         if name in claimed and name not in docs
         and name.split("::")[-1] not in TRAIT_METHODS
     ]
-    print(f"wrote {OUT.relative_to(ROOT)}: "
-          f"{sum(len(items) for items in by_group.values())} items")
+    total = sum(len(items) for items in by_group.values()) + sum(len(s[3]) for s in sub_sections)
+    print(f"wrote {OUT.relative_to(ROOT)}: {total} items")
     if undocumented:
         print("no doc comment (or not grouped): "
               + ", ".join(sorted(set(undocumented))), file=sys.stderr)

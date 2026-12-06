@@ -405,6 +405,113 @@ println(refused)</code></pre>
     </div>
   </div>
 
+  <h2 id="subpackages">Subpackages</h2>
+
+  <h3>Step 17. IEEE and AI floats, with status flags</h3>
+  <p>
+    <code>moonnum/fp</code> provides <code>F16</code>, <code>Bf16</code>,
+    <code>F8E4M3</code>, <code>F8E5M2</code>, and <code>F128</code>. Methods
+    suffixed with <code>_out</code> return <code>@flag.Out[T]</code>, carrying
+    IEEE-style status flags alongside the rounded value.
+  </p>
+
+  <div class="pair">
+    <div>
+      <div class="label">moonbit</div>
+<pre><code>let h = @fp.F16::of_f64(1.5)
+let bf = @fp.Bf16::of_f32(3.25)
+let q = @fp.F128::of_f64(2.0).sqrt()
+println("\{h.to_f64()} \{bf.to_f32()} \{q.to_f64()}")</code></pre>
+    </div>
+    <div>
+      <div class="label">output</div>
+<pre><code>1.5 3.25 1.4142135623730951</code></pre>
+    </div>
+  </div>
+
+  <h3>Step 18. Fixed-width wide integers</h3>
+  <p>
+    <code>moonnum/wide</code> gives two's-complement 128-bit and 256-bit
+    integers (<code>U128</code>, <code>I128</code>, <code>U256</code>,
+    <code>I256</code>) with wrapping operators and <code>_out</code> methods
+    that flag overflow.
+  </p>
+
+  <div class="pair">
+    <div>
+      <div class="label">moonbit</div>
+<pre><code>let a = @wide.U128::of_int(1)
+let out = @wide.u128_max.add_out(a)
+println("\{out.val} overflow=\{out.flags.has(@flag.overflow)}")</code></pre>
+    </div>
+    <div>
+      <div class="label">output</div>
+<pre><code>0 overflow=true</code></pre>
+    </div>
+  </div>
+
+  <h3>Step 19. Decimal floating point</h3>
+  <p>
+    <code>moonnum/dec</code> implements base-10 floating point
+    (<code>Dec</code>) under an explicit context (<code>DecCtx</code>) with
+    precision, exponent limits, rounding, <code>fma_out</code>, and
+    <code>quantize_out</code>.
+  </p>
+
+  <div class="pair">
+    <div>
+      <div class="label">moonbit</div>
+<pre><code>let sum = @dec.Dec::parse("0.1") + @dec.Dec::parse("0.2")
+println(sum.to_string())</code></pre>
+    </div>
+    <div>
+      <div class="label">output</div>
+<pre><code>0.3</code></pre>
+    </div>
+  </div>
+
+  <h3>Step 20. Intervals and balls</h3>
+  <p>
+    <code>moonnum/iv</code> computes verified enclosures: real intervals
+    (<code>Iv</code>), decorated intervals (<code>DecIv</code>), and
+    arbitrary-precision balls (<code>Ball</code>).
+  </p>
+
+  <div class="pair">
+    <div>
+      <div class="label">moonbit</div>
+<pre><code>let iv = @iv.Iv::new(1.0, 2.0).mul(@iv.Iv::new(3.0, 4.0))
+println("[\{iv.lo}, \{iv.hi}] contains 5.5: \{iv.contains(5.5)}")</code></pre>
+    </div>
+    <div>
+      <div class="label">output</div>
+<pre><code>[3, 8] contains 5.5: true</code></pre>
+    </div>
+  </div>
+
+  <h3>Step 21. Algebraic structures</h3>
+  <p>
+    <code>moonnum/alg</code> defines <code>Semigroup</code>,
+    <code>Monoid</code>, <code>Group</code>, <code>Ring</code>,
+    <code>Field</code>, <code>OrderedField</code>, and <code>Normed</code>,
+    together with modular integers (<code>Mod</code>), Gaussian integers
+    (<code>Gauss</code>), and polynomials (<code>Poly[T]</code>).
+  </p>
+
+  <div class="pair">
+    <div>
+      <div class="label">moonbit</div>
+<pre><code>let inv = @alg.Mod::new(3N, 7N).inv()
+let g = @alg.Gauss::new(3N, 4N)
+let p = @alg.Poly::new([@alg.Gauss::new(1N, 0N), @alg.Gauss::new(2N, 0N)])
+println("inv=\{inv.val} norm=\{g.norm()} deg=\{p.degree()}")</code></pre>
+    </div>
+    <div>
+      <div class="label">output</div>
+<pre><code>inv=5 norm=25 deg=1</code></pre>
+    </div>
+  </div>
+
   <h3>Where to go next</h3>
   <p>
     Each of the four kinds has a chapter of its own, with the cases the tour

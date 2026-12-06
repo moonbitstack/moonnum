@@ -50,6 +50,21 @@ const panels = [
     inputs: ["dissect-value"],
     run: () => engine.dissect(document.getElementById("dissect-value").value),
   },
+  {
+    out: "subtype-out",
+    inputs: ["subtype-value"],
+    run: () => engine.inspect_subtypes(document.getElementById("subtype-value").value),
+  },
+  {
+    out: "sub-out",
+    inputs: ["sub-a", "sub-b", "sub-p"],
+    run: () =>
+      engine.eval_subpackages(
+        document.getElementById("sub-a").value,
+        document.getElementById("sub-b").value,
+        number(document.getElementById("sub-p").value, 7),
+      ),
+  },
 ];
 
 const draw = (panel) => {

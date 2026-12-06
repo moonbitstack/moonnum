@@ -33,7 +33,7 @@
     Generated from the module interface, so nothing here is aspirational.
   </p>
 
-<nav class="jump"><a href="#integers">Integers</a><a href="#floats">Floats</a><a href="#complex-numbers">Complex numbers</a><a href="#fixed-point">Fixed point</a><a href="#binary-floats">Binary floats</a><a href="#complex-numbers-at-any-width">Complex numbers at any width</a><a href="#fractions">Fractions</a><a href="#numbers">Numbers</a><a href="#formatting">Formatting</a><a href="#errors">Errors</a></nav>
+<nav class="jump"><a href="#integers">Integers</a><a href="#floats">Floats</a><a href="#complex-numbers">Complex numbers</a><a href="#fixed-point">Fixed point</a><a href="#binary-floats">Binary floats</a><a href="#complex-numbers-at-any-width">Complex numbers at any width</a><a href="#fractions">Fractions</a><a href="#numbers">Numbers</a><a href="#formatting">Formatting</a><a href="#errors">Errors</a><a href="#flag">moonnum/flag</a><a href="#fp">moonnum/fp</a><a href="#wide">moonnum/wide</a><a href="#dec">moonnum/dec</a><a href="#iv">moonnum/iv</a><a href="#alg">moonnum/alg</a></nav>
 
 <section class="api-group" id="integers">
 <h2>Integers</h2>
@@ -952,6 +952,588 @@
 <div class="doc"><p>Everything this library refuses, in one type.</p>
 <p><code>Malformed</code> carries the offset where the input stopped making sense, in UTF-16 code units — the unit <code>StringView</code> indexes by — so a caller can point at the character instead of at the string.</p></div>
 <p class="traits">Implements <code>Show</code> (<code>to_string()</code>) — the method it promotes is public on <code>Refused</code>.</p>
+</div>
+</section>
+
+<section class="api-group" id="flag">
+<h2>Explicit status flags (<code>moonnum/flag</code>)</h2>
+<p class="lede"><p>IEEE-754 style status flags (<code>Flags</code>) and flag-carrying results (<code>Out[T]</code>).</p></p>
+<div class="item">
+<p class="sig">pub let <span class="name">div_zero</span> : Flags</p>
+</div>
+<div class="item">
+<p class="sig">pub let <span class="name">inexact</span> : Flags</p>
+</div>
+<div class="item">
+<p class="sig">pub let <span class="name">invalid</span> : Flags</p>
+</div>
+<div class="item">
+<p class="sig">pub let <span class="name">none</span> : Flags</p>
+</div>
+<div class="item">
+<p class="sig">pub let <span class="name">overflow</span> : Flags</p>
+</div>
+<div class="item">
+<p class="sig">pub let <span class="name">subnormal</span> : Flags</p>
+</div>
+<div class="item">
+<p class="sig">pub let <span class="name">underflow</span> : Flags</p>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">Flags</span> {
+  bits : Int32
+}</p>
+<div class="doc"><p>IEEE 754/1788 status bitmask.</p></div>
+<p class="traits">Implements <code>Show</code> (<code>to_string()</code>) — the method it promotes is public on <code>Flags</code>.</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Flags::has</span>(Self, Self) -&gt; Bool</p>
+<div class="doc"><p>True when every bit in <code>flag</code> is present in <code>self</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Flags::is_exact</span>(Self) -&gt; Bool</p>
+<div class="doc"><p>True when no flag bit is set.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Flags::merge</span>(Self, Self) -&gt; Self</p>
+<div class="doc"><p>Combine two status flag sets.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">Out</span>[T] {
+  val : T
+  flags : Flags
+}</p>
+<div class="doc"><p>Result value paired with accumulated status flags.</p></div>
+
+</div>
+</section>
+
+<section class="api-group" id="fp">
+<h2>IEEE and AI floats (<code>moonnum/fp</code>)</h2>
+<p class="lede"><p>Half-precision (<code>F16</code>), bfloat16 (<code>Bf16</code>), 8-bit (<code>F8E4M3</code>, <code>F8E5M2</code>), and quadruple-precision (<code>F128</code>).</p></p>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">Bf16</span> {
+  bits : UInt32
+}</p>
+<div class="doc"><p>Brain floating-point 16-bit (<code>bfloat16</code>).</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Bf16::div</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Bf16::from_bits</span>(UInt32) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Bf16::of_f32</span>(Float) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Bf16::of_f32_out</span>(Float) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Bf16::of_f64</span>(Double) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Bf16::to_bits</span>(Self) -&gt; UInt32</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Bf16::to_f32</span>(Self) -&gt; Float</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Bf16::to_f64</span>(Self) -&gt; Double</p>
+</div>
+<div class="item">
+<p class="sig">pub struct <span class="name">F128</span> {
+  inner : @moonnum.BigFloat
+}</p>
+<div class="doc"><p>IEEE 754 binary128 quad-precision float backed by <code>BigFloat</code> (113-bit precision).</p></div>
+<p class="traits">Implements <code>Add</code> (<code>+</code>) · <code>Div</code> (<code>/</code>) · <code>Mul</code> (<code>*</code>) · <code>Show</code> (<code>to_string()</code>) · <code>Sub</code> (<code>-</code>) — the methods they promote are public on <code>F128</code>.</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F128::div</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F128::div_out</span>(Self, Self) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F128::of_bigint</span>(@bigint.BigInt) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F128::of_f64</span>(Double) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F128::parse</span>(StringView) -&gt; Self raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F128::sqrt</span>(Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F128::to_f64</span>(Self) -&gt; Double</p>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">F16</span> {
+  bits : UInt32
+}</p>
+<div class="doc"><p>IEEE 754 binary16 half-precision float.</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F16::div</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F16::from_bits</span>(UInt32) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F16::of_f64</span>(Double) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F16::of_f64_out</span>(Double) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F16::to_bits</span>(Self) -&gt; UInt32</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F16::to_f64</span>(Self) -&gt; Double</p>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">F8E4M3</span> {
+  bits : UInt32
+}</p>
+<div class="doc"><p>OCP FP8 E4M3 (finite max 448, no Inf, NaN = 0x7F/0xFF).</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F8E4M3::from_bits</span>(UInt32) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F8E4M3::of_f64</span>(Double) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F8E4M3::to_bits</span>(Self) -&gt; UInt32</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F8E4M3::to_f64</span>(Self) -&gt; Double</p>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">F8E5M2</span> {
+  bits : UInt32
+}</p>
+<div class="doc"><p>OCP FP8 E5M2 (IEEE-like 5-bit exponent, 2-bit mantissa, Inf/NaN).</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F8E5M2::from_bits</span>(UInt32) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F8E5M2::of_f64</span>(Double) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F8E5M2::to_bits</span>(Self) -&gt; UInt32</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F8E5M2::to_f64</span>(Self) -&gt; Double</p>
+</div>
+</section>
+
+<section class="api-group" id="wide">
+<h2>Fixed-width wide integers (<code>moonnum/wide</code>)</h2>
+<p class="lede"><p>Two&#x27;s-complement 128-bit and 256-bit integers (<code>U128</code>, <code>I128</code>, <code>U256</code>, <code>I256</code>) with carry and overflow flags.</p></p>
+<div class="item">
+<p class="sig">pub let <span class="name">u128_max</span> : U128</p>
+</div>
+<div class="item">
+<p class="sig">pub struct <span class="name">I128</span> {
+  inner : @bigint.BigInt
+}</p>
+<div class="doc"><p>128-bit signed two&#x27;s-complement integer.</p></div>
+<p class="traits">Implements <code>Add</code> (<code>+</code>) · <code>Mul</code> (<code>*</code>) · <code>Neg</code> (<code>unary -</code>) · <code>Show</code> (<code>to_string()</code>) · <code>Sub</code> (<code>-</code>) — the methods they promote are public on <code>I128</code>.</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I128::add_out</span>(Self, Self) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I128::div_rem</span>(Self, Self) -&gt; (Self, Self) raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I128::mul_out</span>(Self, Self) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I128::of_bigint</span>(@bigint.BigInt) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I128::of_bigint_out</span>(@bigint.BigInt) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I128::of_int</span>(Int32) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I128::parse</span>(StringView) -&gt; Self raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I128::sub_out</span>(Self, Self) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I128::to_bigint</span>(Self) -&gt; @bigint.BigInt</p>
+</div>
+<div class="item">
+<p class="sig">pub struct <span class="name">I256</span> {
+  inner : @bigint.BigInt
+}</p>
+<div class="doc"><p>256-bit signed two&#x27;s-complement integer.</p></div>
+<p class="traits">Implements <code>Add</code> (<code>+</code>) · <code>Mul</code> (<code>*</code>) · <code>Neg</code> (<code>unary -</code>) · <code>Show</code> (<code>to_string()</code>) · <code>Sub</code> (<code>-</code>) — the methods they promote are public on <code>I256</code>.</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I256::add_out</span>(Self, Self) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I256::div_rem</span>(Self, Self) -&gt; (Self, Self) raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I256::mul_out</span>(Self, Self) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I256::of_bigint</span>(@bigint.BigInt) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I256::of_bigint_out</span>(@bigint.BigInt) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I256::of_int</span>(Int32) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I256::parse</span>(StringView) -&gt; Self raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I256::sub_out</span>(Self, Self) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">I256::to_bigint</span>(Self) -&gt; @bigint.BigInt</p>
+</div>
+<div class="item">
+<p class="sig">pub struct <span class="name">U128</span> {
+  inner : @bigint.BigInt
+}</p>
+<div class="doc"><p>128-bit unsigned integer.</p></div>
+<p class="traits">Implements <code>Add</code> (<code>+</code>) · <code>Mul</code> (<code>*</code>) · <code>Show</code> (<code>to_string()</code>) · <code>Sub</code> (<code>-</code>) — the methods they promote are public on <code>U128</code>.</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::add_out</span>(Self, Self) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::bit_and</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::bit_or</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::bit_xor</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::div_rem</span>(Self, Self) -&gt; (Self, Self) raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::mul_out</span>(Self, Self) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::of_bigint</span>(@bigint.BigInt) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::of_bigint_out</span>(@bigint.BigInt) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::of_int</span>(Int32) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::parse</span>(StringView) -&gt; Self raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::saturating_add</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::saturating_sub</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::sub_out</span>(Self, Self) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::to_bigint</span>(Self) -&gt; @bigint.BigInt</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::wrapping_add</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::wrapping_mul</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U128::wrapping_sub</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub struct <span class="name">U256</span> {
+  inner : @bigint.BigInt
+}</p>
+<div class="doc"><p>256-bit unsigned integer.</p></div>
+<p class="traits">Implements <code>Add</code> (<code>+</code>) · <code>Mul</code> (<code>*</code>) · <code>Show</code> (<code>to_string()</code>) · <code>Sub</code> (<code>-</code>) — the methods they promote are public on <code>U256</code>.</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U256::add_out</span>(Self, Self) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U256::div_rem</span>(Self, Self) -&gt; (Self, Self) raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U256::mul_out</span>(Self, Self) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U256::of_bigint</span>(@bigint.BigInt) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U256::of_bigint_out</span>(@bigint.BigInt) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U256::of_int</span>(Int32) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U256::parse</span>(StringView) -&gt; Self raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U256::sub_out</span>(Self, Self) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">U256::to_bigint</span>(Self) -&gt; @bigint.BigInt</p>
+</div>
+</section>
+
+<section class="api-group" id="dec">
+<h2>Decimal floating point (<code>moonnum/dec</code>)</h2>
+<p class="lede"><p>Base-10 floating point (<code>Dec</code>) with configurable precision, exponent bounds, and rounding (<code>DecCtx</code>).</p></p>
+<div class="item">
+<p class="sig">pub let <span class="name">default_ctx</span> : DecCtx</p>
+</div>
+<div class="item">
+<p class="sig">pub struct <span class="name">Dec</span> {
+  sign : Int32
+  coeff : @bigint.BigInt
+  exp : Int32
+  kind : @moonnum.Kind
+}</p>
+<div class="doc"><p>Arbitrary-precision decimal floating point: <code>(-1)^sign * coeff * 10^exp</code>.</p></div>
+<p class="traits">Implements <code>Add</code> (<code>+</code>) · <code>Div</code> (<code>/</code>) · <code>Mul</code> (<code>*</code>) · <code>Neg</code> (<code>unary -</code>) · <code>Show</code> (<code>to_string()</code>) · <code>Sub</code> (<code>-</code>) — the methods they promote are public on <code>Dec</code>.</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::abs</span>(Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::add_out</span>(Self, Self, ctx? : DecCtx) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::div</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::div_out</span>(Self, Self, ctx? : DecCtx) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::fma_out</span>(Self, Self, Self, ctx? : DecCtx) -&gt; @flag.Out[Self]</p>
+<div class="doc"><p>Fused multiply-add <code>(self * a) + b</code> with a single rounding.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::mul_out</span>(Self, Self, ctx? : DecCtx) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::of_bigint</span>(@bigint.BigInt, exp? : Int32) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::of_int</span>(Int32) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::parse</span>(StringView) -&gt; Self raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::quantize_out</span>(Self, Self, ctx? : DecCtx) -&gt; @flag.Out[Self]</p>
+<div class="doc"><p>Quantize <code>self</code> to match the exponent of <code>target</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::sqrt_out</span>(Self, ctx? : DecCtx) -&gt; @flag.Out[Self]</p>
+<div class="doc"><p>Square root using exact integer root on scaled significand.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::sub_out</span>(Self, Self, ctx? : DecCtx) -&gt; @flag.Out[Self]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::zero</span>() -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">DecCtx</span> {
+  prec : Int32
+  round : @moonnum.Rounding
+  emin : Int32
+  emax : Int32
+}</p>
+<div class="doc"><p>Execution context for decimal arithmetic: precision (digits), rounding mode, and exponent bounds.</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DecCtx::new</span>(prec? : Int32, round? : @moonnum.Rounding, emin? : Int32, emax? : Int32) -&gt; Self</p>
+</div>
+</section>
+
+<section class="api-group" id="iv">
+<h2>Intervals and balls (<code>moonnum/iv</code>)</h2>
+<p class="lede"><p>Verified enclosure arithmetic: real intervals (<code>Iv</code>), decorated intervals (<code>DecIv</code>, <code>Deco</code>), and arbitrary-precision balls (<code>Ball</code>).</p></p>
+<div class="item">
+<p class="sig">pub let <span class="name">empty</span> : Iv</p>
+</div>
+<div class="item">
+<p class="sig">pub let <span class="name">entire</span> : Iv</p>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">Ball</span> {
+  mid : @moonnum.BigFloat
+  rad : @moonnum.BigFloat
+}</p>
+<div class="doc"><p>Arbitrary-precision midpoint-radius ball <code>mid +/- rad</code>.</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Ball::contains</span>(Self, @moonnum.BigFloat) -&gt; Bool</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Ball::new</span>(@moonnum.BigFloat, rad? : @moonnum.BigFloat) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">DecIv</span> {
+  iv : Iv
+  deco : Deco
+}</p>
+<div class="doc"><p>Decorated interval tracking continuity and domain validity.</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DecIv::div</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DecIv::new</span>(Iv, deco? : Deco) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DecIv::sqrt</span>(Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub(all) enum <span class="name">Deco</span> {
+  Ill
+  Trv
+  Def
+  Dac
+  Com
+}</p>
+<div class="doc"><p>IEEE 1788 decoration tag.</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">Iv</span> {
+  lo : Double
+  hi : Double
+}</p>
+<div class="doc"><p>Closed real interval <code>[lo, hi]</code> with outward-rounded operations (<code>empty</code> represented by <code>lo &gt; hi</code>).</p></div>
+<p class="traits">Implements <code>Add</code> (<code>+</code>) · <code>Div</code> (<code>/</code>) · <code>Mul</code> (<code>*</code>) · <code>Neg</code> (<code>unary -</code>) · <code>Sub</code> (<code>-</code>) — the methods they promote are public on <code>Iv</code>.</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::abs</span>(Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::contains</span>(Self, Double) -&gt; Bool</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::cos</span>(Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::div</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::exp</span>(Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::hull</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::is_empty</span>(Self) -&gt; Bool</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::ln</span>(Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::meet</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::mid</span>(Self) -&gt; Double</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::new</span>(Double, Double) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::point</span>(Double) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::rad</span>(Self) -&gt; Double</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::sin</span>(Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::sqrt</span>(Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::wid</span>(Self) -&gt; Double</p>
+</div>
+</section>
+
+<section class="api-group" id="alg">
+<h2>Algebraic structures (<code>moonnum/alg</code>)</h2>
+<p class="lede"><p>Algebra traits (<code>Semigroup</code>, <code>Monoid</code>, <code>Group</code>, <code>Ring</code>, <code>Field</code>, <code>OrderedField</code>, <code>Normed</code>), modular integers (<code>Mod</code>), Gaussian integers (<code>Gauss</code>), and polynomials (<code>Poly[T]</code>).</p></p>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">Gauss</span> {
+  re : @bigint.BigInt
+  im : @bigint.BigInt
+}</p>
+<div class="doc"><p>Gaussian integer <code>re + im * i</code> in <code>Z[i]</code>.</p></div>
+<p class="traits">Implements <code>Add</code> (<code>+</code>) · <code>Mul</code> (<code>*</code>) · <code>Neg</code> (<code>unary -</code>) · <code>Sub</code> (<code>-</code>) · <code>Ring</code> — the methods they promote are public on <code>Gauss</code>.</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Gauss::conj</span>(Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Gauss::div_rem</span>(Self, Self) -&gt; (Self, Self) raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Gauss::gcd</span>(Self, Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Gauss::new</span>(@bigint.BigInt, @bigint.BigInt) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Gauss::norm</span>(Self) -&gt; @bigint.BigInt</p>
+</div>
+<div class="item">
+<p class="sig">pub struct <span class="name">Mod</span> {
+  val : @bigint.BigInt
+  modulus : @bigint.BigInt
+}</p>
+<div class="doc"><p>Modular integer <code>val mod m</code> in <code>Z / mZ</code>.</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Mod::inv</span>(Self) -&gt; Self raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Mod::new</span>(@bigint.BigInt, @bigint.BigInt) -&gt; Self raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Mod::pow</span>(Self, @bigint.BigInt) -&gt; Self raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub struct <span class="name">Poly</span>[T] {
+  coeffs : Array[T]
+}</p>
+<div class="doc"><p>Univariate polynomial over a <code>Ring</code> in ascending-degree order <code>coeffs[0] + coeffs[1]*x + ...</code>.</p></div>
+
 </div>
 </section>
 

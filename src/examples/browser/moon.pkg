@@ -5,6 +5,11 @@ pkgtype(kind: "foreign_library")
 import {
   "moonbitlang/core/bigint",
   "moonbitstack/moonnum",
+  "moonbitstack/moonnum/alg",
+  "moonbitstack/moonnum/dec",
+  "moonbitstack/moonnum/fp",
+  "moonbitstack/moonnum/iv",
+  "moonbitstack/moonnum/wide",
 }
 
 options(
