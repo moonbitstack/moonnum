@@ -108,4 +108,29 @@ fn main raise {
     _ => "refused"
   }
   println(refused)
+
+  // 15. IEEE and AI floats.
+  let h = @fp.F16::of_f64(1.5)
+  let bf = @fp.Bf16::of_f32(3.25)
+  let q = @fp.F128::of_f64(2.0).sqrt()
+  println("\{h.to_f64()} \{bf.to_f32()} \{q.to_f64()}")
+
+  // 16. Fixed-width wide integers.
+  let wa = @wide.U128::of_int(1)
+  let wout = @wide.u128_max.add_out(wa)
+  println("\{wout.val} overflow=\{wout.flags.has(@flag.overflow)}")
+
+  // 17. Decimal floating point.
+  let dsum = @dec.Dec::parse("0.1") + @dec.Dec::parse("0.2")
+  println(dsum.to_string())
+
+  // 18. Intervals.
+  let iv = @iv.Iv::new(1.0, 2.0).mul(@iv.Iv::new(3.0, 4.0))
+  println("[\{iv.lo}, \{iv.hi}] contains 5.5: \{iv.contains(5.5)}")
+
+  // 19. Algebraic structures.
+  let minv = @alg.Mod::new(3N, 7N).inv()
+  let ga = @alg.Gauss::new(3N, 4N)
+  let gp = @alg.Poly::new([@alg.Gauss::new(1N, 0N), @alg.Gauss::new(2N, 0N)])
+  println("inv=\{minv.val} norm=\{ga.norm()} deg=\{gp.degree()}")
 }

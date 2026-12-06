@@ -4,4 +4,10 @@ pkgtype(kind: "executable")
 
 import {
   "moonbitstack/moonnum",
+  "moonbitstack/moonnum/alg",
+  "moonbitstack/moonnum/dec",
+  "moonbitstack/moonnum/flag",
+  "moonbitstack/moonnum/fp",
+  "moonbitstack/moonnum/iv",
+  "moonbitstack/moonnum/wide",
 }
