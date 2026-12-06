@@ -111,7 +111,7 @@ HEAD = """<!doctype html>
 
 <header class="bar">
   <div class="wrap">
-    <a class="wordmark" href="index.html">moonnum<span class="dot">.</span></a>
+    <a class="wordmark" href="index.html"><img src="assets/logo.svg" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:8px">moonnum<span class="dot">.</span></a>
     <nav>
       <a href="guide.html">Guide</a>
       <a href="playground.html">Playground</a>
