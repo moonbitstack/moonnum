@@ -299,11 +299,11 @@ library that panics on zero is worse than one that says so.
 | Package | What it provides |
 |:--|:--|
 | `moonnum/flag` | `Flags` and `Out[T]` for explicit IEEE 754/1788 status flags |
-| `moonnum/fp` | `F16` (binary16), `Bf16`, `F8E4M3`, `F8E5M2`, and `F128` (binary128) |
+| `moonnum/fp` | `F16`, `Bf16`, `F8E4M3`, `F8E5M2`, `Fp4E2M1`, `Ue8m0`, `UNorm8`/`UNorm16`/`SNorm16`, `DD128` (`dot_f64`), `F128`, and batch `BytesView` codecs |
 | `moonnum/wide` | Fixed-width `U128`, `I128`, `U256`, `I256` with checked, wrapping, and saturating ops |
 | `moonnum/dec` | Arbitrary-precision decimal floating point `Dec` with `DecCtx` |
 | `moonnum/iv` | Outward-rounded `Iv`, decorated `DecIv`, and arbitrary-precision `Ball` |
-| `moonnum/alg` | `Semigroup`..`OrderedField` traits, `Mod` ($\mathbb{Z}/n\mathbb{Z}$), `Gauss` ($\mathbb{Z}[i]$), and `Poly[T]` |
+| `moonnum/alg` | `Semigroup`..`EuclideanDomain`, `Mod`, `Zp64`, `Gauss`, integer `hnf`, `Poly[T]` (`square_free`, `subresultant_prs`, `resultant`), `sturm_count`, `AlgReal`, and `MPoly[T]` |
 
 ## What this is not
 

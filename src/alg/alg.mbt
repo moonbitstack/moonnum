@@ -399,3 +399,194 @@ pub impl Field for @moonnum.Fraction with fn f_div(self, other) {
 
 ///|
 pub impl OrderedField for @moonnum.Fraction
+
+///|
+/// Algebraic semiring with additive/multiplicative identities and binary ops.
+pub(open) trait Semiring {
+  fn zero() -> Self
+  fn one() -> Self
+  fn sr_add(Self, Self) -> Self
+  fn sr_mul(Self, Self) -> Self
+}
+
+///|
+/// Euclidean domain extending [`Ring`] with Euclidean division and GCD.
+pub(open) trait EuclideanDomain: Ring {
+  fn ed_is_zero(Self) -> Bool
+  fn ed_div_rem(Self, Self) -> (Self, Self) raise @moonnum.Refused
+  fn ed_gcd(Self, Self) -> Self
+}
+
+///|
+pub impl Semiring for @bigint.BigInt with fn zero() {
+  0N
+}
+
+///|
+pub impl Semiring for @bigint.BigInt with fn one() {
+  1N
+}
+
+///|
+pub impl Semiring for @bigint.BigInt with fn sr_add(self, other) {
+  self + other
+}
+
+///|
+pub impl Semiring for @bigint.BigInt with fn sr_mul(self, other) {
+  self * other
+}
+
+///|
+pub impl Ring for @bigint.BigInt with fn zero() {
+  0N
+}
+
+///|
+pub impl Ring for @bigint.BigInt with fn one() {
+  1N
+}
+
+///|
+pub impl Ring for @bigint.BigInt with fn r_add(self, other) {
+  self + other
+}
+
+///|
+pub impl Ring for @bigint.BigInt with fn r_sub(self, other) {
+  self - other
+}
+
+///|
+pub impl Ring for @bigint.BigInt with fn r_mul(self, other) {
+  self * other
+}
+
+///|
+pub impl Ring for @bigint.BigInt with fn r_neg(self) {
+  -self
+}
+
+///|
+pub impl EuclideanDomain for @bigint.BigInt with fn ed_is_zero(self) {
+  self == 0N
+}
+
+///|
+pub impl EuclideanDomain for @bigint.BigInt with fn ed_div_rem(self, other) {
+  @moonnum.divmod(self, other)
+}
+
+///|
+pub impl EuclideanDomain for @bigint.BigInt with fn ed_gcd(self, other) {
+  @moonnum.gcd(self, other)
+}
+
+///|
+pub impl Semiring for Gauss with fn zero() {
+  Ring::zero()
+}
+
+///|
+pub impl Semiring for Gauss with fn one() {
+  Ring::one()
+}
+
+///|
+pub impl Semiring for Gauss with fn sr_add(self, other) {
+  self.add(other)
+}
+
+///|
+pub impl Semiring for Gauss with fn sr_mul(self, other) {
+  self.mul(other)
+}
+
+///|
+pub impl EuclideanDomain for Gauss with fn ed_is_zero(self) {
+  self.re == 0N && self.im == 0N
+}
+
+///|
+pub impl EuclideanDomain for Gauss with fn ed_div_rem(self, other) {
+  self.div_rem(other)
+}
+
+///|
+pub impl EuclideanDomain for Gauss with fn ed_gcd(self, other) {
+  self.gcd(other)
+}
+
+///|
+pub impl[T : Ring + Eq] Semiring for Poly[T] with fn zero() {
+  { coeffs: [], }
+}
+
+///|
+pub impl[T : Ring + Eq] Semiring for Poly[T] with fn one() {
+  Poly::new([Ring::one()])
+}
+
+///|
+pub impl[T : Ring + Eq] Semiring for Poly[T] with fn sr_add(self, other) {
+  self.add(other)
+}
+
+///|
+pub impl[T : Ring + Eq] Semiring for Poly[T] with fn sr_mul(self, other) {
+  self.mul(other)
+}
+
+///|
+pub impl[T : Ring + Eq] Ring for Poly[T] with fn zero() {
+  { coeffs: [], }
+}
+
+///|
+pub impl[T : Ring + Eq] Ring for Poly[T] with fn one() {
+  Poly::new([Ring::one()])
+}
+
+///|
+pub impl[T : Ring + Eq] Ring for Poly[T] with fn r_add(self, other) {
+  self.add(other)
+}
+
+///|
+pub impl[T : Ring + Eq] Ring for Poly[T] with fn r_sub(self, other) {
+  self.sub(other)
+}
+
+///|
+pub impl[T : Ring + Eq] Ring for Poly[T] with fn r_mul(self, other) {
+  self.mul(other)
+}
+
+///|
+pub impl[T : Ring + Eq] Ring for Poly[T] with fn r_neg(self) {
+  {
+    coeffs: Array::makei(self.coeffs.length(), fn(i) {
+      Ring::r_neg(self.coeffs[i])
+    }),
+  }
+}
+
+///|
+pub impl[T : Field + Eq] EuclideanDomain for Poly[T] with fn ed_is_zero(self) {
+  self.coeffs.length() == 0
+}
+
+///|
+pub impl[T : Field + Eq] EuclideanDomain for Poly[T] with fn ed_div_rem(
+  self,
+  other,
+) {
+  self.div_rem(other)
+}
+
+///|
+pub impl[T : Field + Eq] EuclideanDomain for Poly[T] with fn ed_gcd(self, other) {
+  self.gcd(other) catch {
+    _ => Poly::new([])
+  }
+}

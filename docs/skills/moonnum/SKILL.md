@@ -162,25 +162,27 @@ test "the wider field at any width" {
   branches, with the cut read from above because nothing here can spell a signed
   zeros.
 
-## Subpackages (0.4.0)
+## Subpackages (0.4.1)
 
 | Subpackage | Key types | Purpose |
 |:--|:--|:--|
 | `moonnum/flag` | `Flags`, `Out[T]` | Explicit IEEE-style status flags (`inexact`, `overflow`, `underflow`, `div_zero`, `invalid`, `subnormal`) |
-| `moonnum/fp` | `F16`, `Bf16`, `F8E4M3`, `F8E5M2`, `F128` | Half, bfloat16, 8-bit AI floats, and quadruple precision |
+| `moonnum/fp` | `F16`, `Bf16`, `F8E4M3`, `F8E5M2`, `Fp4E2M1`, `Ue8m0`, `UNorm8`/`16`, `SNorm16`, `DD128`, `F128` | Low-bit AI/IEEE floats, normalized lanes, quad double-double (`DD128`), binary128, and batch `BytesView` codecs |
 | `moonnum/wide` | `U128`, `I128`, `U256`, `I256` | Fixed-width 128-bit and 256-bit integers with overflow flags |
 | `moonnum/dec` | `Dec`, `DecCtx` | Base-10 floating point with precision/rounding contexts |
 | `moonnum/iv` | `Iv`, `DecIv`, `Deco`, `Ball` | Interval and arbitrary-precision ball enclosure arithmetic |
-| `moonnum/alg` | `Ring`, `Field`, `Mod`, `Gauss`, `Poly[T]` | Algebraic traits, modular integers, Gaussian integers, polynomials |
+| `moonnum/alg` | `Semiring`, `Ring`, `EuclideanDomain`, `Field`, `Mod`, `Zp64`, `Gauss`, `hnf`, `Poly[T]`, `AlgReal`, `MPoly[T]` | Algebraic traits, 64-bit prime fields, HNF, resultants, Sturm isolation, and multivariate polynomials |
 
 ```moonbit
 test "subpackages overview" {
-  let h = @fp.F16::of_f64(1.5)
+  let h = @fp.F16::of_f32(1.5)
   assert_eq(h.to_f64(), 1.5)
+  let dd = @fp.DD128::dot_f64([1.0e16, 1.0, -1.0e16][:], [1.0, 1.0, 1.0][:])
+  assert_true((dd.to_f64() - 1.0).abs() < 1.0e-12)
   let out = @wide.u128_max.add_out(@wide.U128::of_int(1))
   assert_true(out.flags.has(@flag.overflow))
   assert_eq((@dec.Dec::parse("0.1") + @dec.Dec::parse("0.2")).to_string(), "0.3")
   assert_true(@iv.Iv::new(1.0, 2.0).mul(@iv.Iv::new(3.0, 4.0)).contains(5.5))
-  assert_eq(@alg.Mod::new(3N, 7N).inv().val, 5N)
+  assert_eq(@alg.Zp64::new(3UL, 7UL).inv().val(), 5UL)
 }
 ```

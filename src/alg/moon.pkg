@@ -1,4 +1,5 @@
-// Algebraic traits (Semigroup..Field) and concrete structures (Mod, Gauss, Poly).
+// Algebraic traits (Semiring..Field), Zp64, Hermite normal form, polynomials,
+// resultants, real algebraic numbers, and sparse multivariate polynomials.
 import {
   "moonbitlang/core/bigint",
   "moonbitstack/moonnum",

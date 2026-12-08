@@ -3,6 +3,7 @@ package "moonbitstack/moonnum"
 
 import {
   "moonbitlang/core/bigint",
+  "moonbitlang/core/debug",
 }
 
 // Values
@@ -257,6 +258,37 @@ pub impl Neg for Complex
 pub impl Show for Complex
 pub impl Sub for Complex
 
+#derive(@debug.Debug)
+pub(all) struct Complex32 {
+  re : Float
+  im : Float
+}
+pub fn Complex32::abs(Self) -> Float
+pub fn Complex32::add(Self, Self) -> Self
+pub fn Complex32::conjugate(Self) -> Self
+pub fn Complex32::default() -> Self
+pub fn Complex32::divide(Self, Self) -> Self raise Refused
+pub fn Complex32::equal(Self, Self) -> Bool
+pub fn Complex32::j() -> Self
+pub fn Complex32::mul(Self, Self) -> Self
+pub fn Complex32::neg(Self) -> Self
+pub fn Complex32::new(Float, Float) -> Self
+pub fn Complex32::norm_sq(Self) -> Float
+pub fn Complex32::not_equal(Self, Self) -> Bool
+pub fn Complex32::of_complex(Complex) -> Self
+pub fn Complex32::output(Self, &Logger) -> Unit
+pub fn Complex32::sub(Self, Self) -> Self
+pub fn Complex32::to_complex(Self) -> Complex
+pub fn Complex32::to_repr(Self) -> @debug.Repr
+pub fn Complex32::to_string(Self) -> String
+pub impl Add for Complex32
+pub impl Default for Complex32
+pub impl Eq for Complex32
+pub impl Mul for Complex32
+pub impl Neg for Complex32
+pub impl Show for Complex32
+pub impl Sub for Complex32
+
 pub struct Context {
   precision : Int32
   rounding : Rounding
@@ -271,6 +303,40 @@ pub fn Context::mul_complex(Self, BigComplex, BigComplex) -> BigComplex
 pub fn Context::new(Int32, rounding? : Rounding) -> Self
 pub fn Context::sub(Self, BigFloat, BigFloat) -> BigFloat
 pub fn Context::sub_complex(Self, BigComplex, BigComplex) -> BigComplex
+
+#derive(Compare, Eq)
+pub(all) struct DeltaRational {
+  real : Fraction
+  delta : Fraction
+}
+pub fn DeltaRational::add(Self, Self) -> Self
+pub fn DeltaRational::approx_double(Self, eps? : Double) -> Double raise Refused
+pub fn DeltaRational::compare(Self, Self) -> Int32
+pub fn DeltaRational::default() -> Self
+pub fn DeltaRational::equal(Self, Self) -> Bool
+pub fn DeltaRational::infinitesimal(k? : Fraction) -> Self
+pub fn DeltaRational::neg(Self) -> Self
+pub fn DeltaRational::new(Fraction, Fraction) -> Self
+pub fn DeltaRational::not_equal(Self, Self) -> Bool
+pub fn DeltaRational::of_fraction(Fraction) -> Self
+pub fn DeltaRational::of_int(Int32) -> Self
+pub fn DeltaRational::one() -> Self
+pub fn DeltaRational::op_ge(Self, Self) -> Bool
+pub fn DeltaRational::op_gt(Self, Self) -> Bool
+pub fn DeltaRational::op_le(Self, Self) -> Bool
+pub fn DeltaRational::op_lt(Self, Self) -> Bool
+pub fn DeltaRational::output(Self, &Logger) -> Unit
+pub fn DeltaRational::scale(Self, Fraction) -> Self
+pub fn DeltaRational::strict_gt_bound(Fraction) -> Self
+pub fn DeltaRational::strict_lt_bound(Fraction) -> Self
+pub fn DeltaRational::sub(Self, Self) -> Self
+pub fn DeltaRational::to_string(Self) -> String
+pub fn DeltaRational::zero() -> Self
+pub impl Add for DeltaRational
+pub impl Default for DeltaRational
+pub impl Neg for DeltaRational
+pub impl Show for DeltaRational
+pub impl Sub for DeltaRational
 
 pub struct Fixed {
   mantissa : @bigint.BigInt

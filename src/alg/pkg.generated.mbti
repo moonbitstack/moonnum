@@ -7,10 +7,40 @@ import {
 }
 
 // Values
+pub fn hnf(Array[Array[@bigint.BigInt]]) -> (Array[Array[@bigint.BigInt]], Array[Array[@bigint.BigInt]]) raise @moonnum.Refused
+
+pub fn isolate_real_roots(Poly[@moonnum.Fraction]) -> Array[AlgReal] raise @moonnum.Refused
+
+pub fn resultant_var(MPoly[@moonnum.Fraction], MPoly[@moonnum.Fraction], Int32) -> MPoly[@moonnum.Fraction]
+
+pub fn sturm_count(Poly[@moonnum.Fraction], @moonnum.Fraction, @moonnum.Fraction) -> Int32 raise @moonnum.Refused
 
 // Errors
 
 // Types and methods
+pub struct AlgReal {
+  poly : Poly[@moonnum.Fraction]
+  lo : @moonnum.Fraction
+  hi : @moonnum.Fraction
+}
+pub fn AlgReal::bounds(Self) -> (@moonnum.Fraction, @moonnum.Fraction)
+pub fn AlgReal::compare(Self, Self) -> Int32
+pub fn AlgReal::equal(Self, Self) -> Bool
+pub fn AlgReal::is_exact(Self) -> Bool
+pub fn AlgReal::not_equal(Self, Self) -> Bool
+pub fn AlgReal::of_fraction(@moonnum.Fraction) -> Self
+pub fn AlgReal::op_ge(Self, Self) -> Bool
+pub fn AlgReal::op_gt(Self, Self) -> Bool
+pub fn AlgReal::op_le(Self, Self) -> Bool
+pub fn AlgReal::op_lt(Self, Self) -> Bool
+pub fn AlgReal::output(Self, &Logger) -> Unit
+pub fn AlgReal::refine(Self, @moonnum.Fraction) -> Self raise @moonnum.Refused
+pub fn AlgReal::to_double(Self) -> Double raise @moonnum.Refused
+pub fn AlgReal::to_string(Self) -> String
+pub impl Compare for AlgReal
+pub impl Eq for AlgReal
+pub impl Show for AlgReal
+
 #derive(Eq)
 pub(all) struct Gauss {
   re : @bigint.BigInt
@@ -29,7 +59,41 @@ pub impl Add for Gauss
 pub impl Mul for Gauss
 pub impl Neg for Gauss
 pub impl Sub for Gauss
+pub impl EuclideanDomain for Gauss
 pub impl Ring for Gauss
+pub impl Semiring for Gauss
+
+#derive(Eq)
+pub struct MPoly[T] {
+  terms : Array[MTerm[T]]
+}
+pub fn[T : Ring + Eq] MPoly::add(Self[T], Self[T]) -> Self[T]
+pub fn[T : Ring + Eq] MPoly::const_of(T) -> Self[T]
+pub fn[T] MPoly::degree_in(Self[T], Int32) -> Int32
+pub fn[T : Eq] MPoly::equal(Self[T], Self[T]) -> Bool
+pub fn[T : Ring] MPoly::eval(Self[T], ArrayView[T]) -> T
+pub fn[T : Ring + Eq] MPoly::from_terms(Array[MTerm[T]]) -> Self[T]
+pub fn[T] MPoly::is_zero(Self[T]) -> Bool
+pub fn[T : Ring + Eq] MPoly::mul(Self[T], Self[T]) -> Self[T]
+pub fn[T : Ring] MPoly::neg(Self[T]) -> Self[T]
+pub fn[T : Eq] MPoly::not_equal(Self[T], Self[T]) -> Bool
+pub fn MPoly::partial_deriv(Self[@moonnum.Fraction], Int32) -> Self[@moonnum.Fraction]
+pub fn[T : Ring + Eq] MPoly::sub(Self[T], Self[T]) -> Self[T]
+pub fn[T] MPoly::terms(Self[T]) -> ArrayView[MTerm[T]]
+pub fn[T : Ring] MPoly::var_of(Int32) -> Self[T]
+pub fn[T] MPoly::zero() -> Self[T]
+pub impl[T : Ring + Eq] Add for MPoly[T]
+pub impl[T : Ring + Eq] Mul for MPoly[T]
+pub impl[T : Ring] Neg for MPoly[T]
+pub impl[T : Ring + Eq] Sub for MPoly[T]
+pub impl[T : Ring + Eq] Ring for MPoly[T]
+pub impl[T : Ring + Eq] Semiring for MPoly[T]
+
+#derive(Eq)
+pub(all) struct MTerm[T] {
+  exp : Array[Int32]
+  coeff : T
+}
 
 #derive(Eq)
 pub struct Mod {
@@ -49,15 +113,56 @@ pub struct Poly[T] {
 }
 pub fn[T : Ring + Eq] Poly::add(Self[T], Self[T]) -> Self[T]
 pub fn[T] Poly::degree(Self[T]) -> Int32
+pub fn[T : Ring + Eq] Poly::deriv(Self[T]) -> Self[T]
 pub fn[T : Field + Eq] Poly::div_rem(Self[T], Self[T]) -> (Self[T], Self[T]) raise @moonnum.Refused
 pub fn[T : Ring] Poly::eval(Self[T], T) -> T
+pub fn[T : Field + Eq] Poly::gcd(Self[T], Self[T]) -> Self[T] raise @moonnum.Refused
+pub fn[T : Field + Eq] Poly::monic(Self[T]) -> Self[T] raise @moonnum.Refused
 pub fn[T : Ring + Eq] Poly::mul(Self[T], Self[T]) -> Self[T]
 pub fn[T : Ring + Eq] Poly::new(Array[T]) -> Self[T]
+pub fn[T : Field + Eq] Poly::resultant(Self[T], Self[T]) -> T raise @moonnum.Refused
+pub fn Poly::square_free(Self[@moonnum.Fraction]) -> Array[(Self[@moonnum.Fraction], Int32)] raise @moonnum.Refused
 pub fn[T : Ring + Eq] Poly::sub(Self[T], Self[T]) -> Self[T]
+pub fn Poly::subresultant_prs(Self[@moonnum.Fraction], Self[@moonnum.Fraction]) -> Array[Self[@moonnum.Fraction]]
+pub impl[T : Field + Eq] EuclideanDomain for Poly[T]
+pub impl[T : Ring + Eq] Ring for Poly[T]
+pub impl[T : Ring + Eq] Semiring for Poly[T]
+
+#derive(Compare, Eq)
+pub struct Zp64 {
+  val : UInt64
+  modulus : UInt64
+}
+pub fn Zp64::add(Self, Self) -> Self raise @moonnum.Refused
+pub fn Zp64::compare(Self, Self) -> Int32
+pub fn Zp64::equal(Self, Self) -> Bool
+pub fn Zp64::inv(Self) -> Self raise @moonnum.Refused
+pub fn Zp64::modulus(Self) -> UInt64
+pub fn Zp64::mul(Self, Self) -> Self raise @moonnum.Refused
+pub fn Zp64::neg(Self) -> Self
+pub fn Zp64::new(UInt64, UInt64) -> Self raise @moonnum.Refused
+pub fn Zp64::not_equal(Self, Self) -> Bool
+pub fn Zp64::op_ge(Self, Self) -> Bool
+pub fn Zp64::op_gt(Self, Self) -> Bool
+pub fn Zp64::op_le(Self, Self) -> Bool
+pub fn Zp64::op_lt(Self, Self) -> Bool
+pub fn Zp64::output(Self, &Logger) -> Unit
+pub fn Zp64::pow(Self, UInt64) -> Self
+pub fn Zp64::sub(Self, Self) -> Self raise @moonnum.Refused
+pub fn Zp64::to_string(Self) -> String
+pub fn Zp64::val(Self) -> UInt64
+pub impl Show for Zp64
 
 // Type aliases
 
 // Traits
+pub(open) trait EuclideanDomain : Ring {
+  fn ed_is_zero(Self) -> Bool
+  fn ed_div_rem(Self, Self) -> (Self, Self) raise @moonnum.Refused
+  fn ed_gcd(Self, Self) -> Self
+}
+pub impl EuclideanDomain for @bigint.BigInt
+
 pub(open) trait Field : Ring {
   fn f_div(Self, Self) -> Self raise @moonnum.Refused
 }
@@ -87,8 +192,17 @@ pub(open) trait Ring {
   fn r_mul(Self, Self) -> Self
   fn r_neg(Self) -> Self
 }
+pub impl Ring for @bigint.BigInt
 pub impl Ring for @moonnum.Fraction
 
 pub(open) trait Semigroup {
   fn op_combine(Self, Self) -> Self
 }
+
+pub(open) trait Semiring {
+  fn zero() -> Self
+  fn one() -> Self
+  fn sr_add(Self, Self) -> Self
+  fn sr_mul(Self, Self) -> Self
+}
+pub impl Semiring for @bigint.BigInt

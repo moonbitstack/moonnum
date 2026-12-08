@@ -3,11 +3,43 @@ package "moonbitstack/moonnum/fp"
 
 import {
   "moonbitlang/core/bigint",
+  "moonbitlang/core/debug",
   "moonbitstack/moonnum",
   "moonbitstack/moonnum/flag",
 }
 
 // Values
+pub fn decode_bf16_le(BytesView) -> Array[Bf16] raise @moonnum.Refused
+
+pub fn decode_f16_le(BytesView) -> Array[F16] raise @moonnum.Refused
+
+pub fn decode_f8e4m3(BytesView) -> Array[F8E4M3]
+
+pub fn decode_f8e5m2(BytesView) -> Array[F8E5M2]
+
+pub fn decode_fp4_packed(BytesView, count~ : Int32) -> Array[Fp4E2M1] raise @moonnum.Refused
+
+pub fn decode_snorm16_le(BytesView) -> Array[SNorm16] raise @moonnum.Refused
+
+pub fn decode_unorm16_le(BytesView) -> Array[UNorm16] raise @moonnum.Refused
+
+pub fn decode_unorm8(BytesView) -> Array[UNorm8]
+
+pub fn encode_bf16_le(ArrayView[Bf16]) -> Bytes
+
+pub fn encode_f16_le(ArrayView[F16]) -> Bytes
+
+pub fn encode_f8e4m3(ArrayView[F8E4M3]) -> Bytes
+
+pub fn encode_f8e5m2(ArrayView[F8E5M2]) -> Bytes
+
+pub fn encode_fp4_packed(ArrayView[Fp4E2M1]) -> Bytes
+
+pub fn encode_snorm16_le(ArrayView[SNorm16]) -> Bytes
+
+pub fn encode_unorm16_le(ArrayView[UNorm16]) -> Bytes
+
+pub fn encode_unorm8(ArrayView[UNorm8]) -> Bytes
 
 // Errors
 
@@ -27,6 +59,44 @@ pub fn Bf16::sub(Self, Self) -> Self
 pub fn Bf16::to_bits(Self) -> UInt32
 pub fn Bf16::to_f32(Self) -> Float
 pub fn Bf16::to_f64(Self) -> Double
+
+#derive(Compare, Eq, @debug.Debug)
+pub(all) struct DD128 {
+  hi : Double
+  lo : Double
+}
+pub fn DD128::abs(Self) -> Self
+pub fn DD128::add(Self, Self) -> Self
+pub fn DD128::compare(Self, Self) -> Int32
+pub fn DD128::default() -> Self
+pub fn DD128::div(Self, Self) -> Self
+pub fn DD128::divide(Self, Self) -> Self raise @moonnum.Refused
+pub fn DD128::dot_f64(ArrayView[Double], ArrayView[Double]) -> Self raise @moonnum.Refused
+pub fn DD128::equal(Self, Self) -> Bool
+pub fn DD128::mul(Self, Self) -> Self
+pub fn DD128::neg(Self) -> Self
+pub fn DD128::new(Double, Double) -> Self
+pub fn DD128::not_equal(Self, Self) -> Bool
+pub fn DD128::of_f64(Double) -> Self
+pub fn DD128::one() -> Self
+pub fn DD128::op_ge(Self, Self) -> Bool
+pub fn DD128::op_gt(Self, Self) -> Bool
+pub fn DD128::op_le(Self, Self) -> Bool
+pub fn DD128::op_lt(Self, Self) -> Bool
+pub fn DD128::output(Self, &Logger) -> Unit
+pub fn DD128::sqrt(Self) -> Self
+pub fn DD128::sub(Self, Self) -> Self
+pub fn DD128::to_f128(Self) -> F128
+pub fn DD128::to_f64(Self) -> Double
+pub fn DD128::to_string(Self) -> String
+pub fn DD128::zero() -> Self
+pub impl Add for DD128
+pub impl Default for DD128
+pub impl Div for DD128
+pub impl Mul for DD128
+pub impl Neg for DD128
+pub impl Show for DD128
+pub impl Sub for DD128
 
 #derive(Eq)
 pub struct F128 {
@@ -57,10 +127,13 @@ pub fn F16::add(Self, Self) -> Self
 pub fn F16::div(Self, Self) -> Self
 pub fn F16::from_bits(UInt32) -> Self
 pub fn F16::mul(Self, Self) -> Self
+pub fn F16::of_f32(Float) -> Self
+pub fn F16::of_f32_out(Float) -> @flag.Out[Self]
 pub fn F16::of_f64(Double) -> Self
 pub fn F16::of_f64_out(Double) -> @flag.Out[Self]
 pub fn F16::sub(Self, Self) -> Self
 pub fn F16::to_bits(Self) -> UInt32
+pub fn F16::to_f32(Self) -> Float
 pub fn F16::to_f64(Self) -> Double
 
 #derive(Eq)
@@ -68,8 +141,10 @@ pub(all) struct F8E4M3 {
   bits : UInt32
 }
 pub fn F8E4M3::from_bits(UInt32) -> Self
+pub fn F8E4M3::of_f32(Float) -> Self
 pub fn F8E4M3::of_f64(Double) -> Self
 pub fn F8E4M3::to_bits(Self) -> UInt32
+pub fn F8E4M3::to_f32(Self) -> Float
 pub fn F8E4M3::to_f64(Self) -> Double
 
 #derive(Eq)
@@ -77,9 +152,68 @@ pub(all) struct F8E5M2 {
   bits : UInt32
 }
 pub fn F8E5M2::from_bits(UInt32) -> Self
+pub fn F8E5M2::of_f32(Float) -> Self
 pub fn F8E5M2::of_f64(Double) -> Self
 pub fn F8E5M2::to_bits(Self) -> UInt32
+pub fn F8E5M2::to_f32(Self) -> Float
 pub fn F8E5M2::to_f64(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Fp4E2M1 {
+  bits : UInt32
+}
+pub fn Fp4E2M1::from_bits(UInt32) -> Self
+pub fn Fp4E2M1::of_f32(Float) -> Self
+pub fn Fp4E2M1::of_f64(Double) -> Self
+pub fn Fp4E2M1::pack_pair(Self, Self) -> Byte
+pub fn Fp4E2M1::to_bits(Self) -> UInt32
+pub fn Fp4E2M1::to_f32(Self) -> Float
+pub fn Fp4E2M1::to_f64(Self) -> Double
+pub fn Fp4E2M1::unpack_pair(Byte) -> (Self, Self)
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SNorm16 {
+  bits : UInt32
+}
+pub fn SNorm16::from_bits(UInt32) -> Self
+pub fn SNorm16::of_f32(Float) -> Self
+pub fn SNorm16::of_f64(Double) -> Self
+pub fn SNorm16::to_bits(Self) -> UInt32
+pub fn SNorm16::to_f32(Self) -> Float
+pub fn SNorm16::to_f64(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UNorm16 {
+  bits : UInt32
+}
+pub fn UNorm16::from_bits(UInt32) -> Self
+pub fn UNorm16::of_f32(Float) -> Self
+pub fn UNorm16::of_f64(Double) -> Self
+pub fn UNorm16::to_bits(Self) -> UInt32
+pub fn UNorm16::to_f32(Self) -> Float
+pub fn UNorm16::to_f64(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UNorm8 {
+  bits : UInt32
+}
+pub fn UNorm8::from_bits(UInt32) -> Self
+pub fn UNorm8::of_f32(Float) -> Self
+pub fn UNorm8::of_f64(Double) -> Self
+pub fn UNorm8::to_bits(Self) -> UInt32
+pub fn UNorm8::to_f32(Self) -> Float
+pub fn UNorm8::to_f64(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Ue8m0 {
+  bits : UInt32
+}
+pub fn Ue8m0::from_bits(UInt32) -> Self
+pub fn Ue8m0::of_f32(Float) -> Self
+pub fn Ue8m0::of_f64(Double) -> Self
+pub fn Ue8m0::to_bits(Self) -> UInt32
+pub fn Ue8m0::to_f32(Self) -> Float
+pub fn Ue8m0::to_f64(Self) -> Double
 
 // Type aliases
 

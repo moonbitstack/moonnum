@@ -38,8 +38,8 @@ GROUPS = [
         "round_big", "floor_big", "ceil_big", "trunc_big", "as_integer_ratio",
         "as_ratio",
     ]),
-    ("Complex numbers", "`Complex`, its arithmetic, and its repr.", [
-        "parse_complex", "repr_complex", "Complex",
+    ("Complex numbers", "`Complex` / `Complex32`, their arithmetic, and repr.", [
+        "parse_complex", "repr_complex", "Complex", "Complex32",
     ]),
     ("Fixed point", "A real at a width the caller picks, with the transcendentals a width is for.", [
         "parse_fixed", "Fixed",
@@ -55,8 +55,8 @@ GROUPS = [
                                      "a caller writes out.", [
         "BigComplex",
     ]),
-    ("Fractions", "Exact rationals, kept in lowest terms.", [
-        "parse_fraction", "repr_fraction", "Fraction",
+    ("Fractions", "Exact rationals (`Fraction`) and infinitesimal-extended rationals (`DeltaRational`).", [
+        "parse_fraction", "repr_fraction", "Fraction", "DeltaRational",
     ]),
     ("Numbers", "The tower: one value that can be any of the four kinds.", [
         "parse", "Number",
@@ -69,11 +69,11 @@ GROUPS = [
 
 SUBPACKAGES = [
     ("flag", "Explicit status flags", "IEEE-754 style status flags (`Flags`) and flag-carrying results (`Out[T]`)."),
-    ("fp", "IEEE and AI floats", "Half-precision (`F16`), bfloat16 (`Bf16`), 8-bit (`F8E4M3`, `F8E5M2`), and quadruple-precision (`F128`)."),
+    ("fp", "IEEE, AI floats, and normalized lanes", "Half-precision (`F16`), bfloat16 (`Bf16`), 8-bit (`F8E4M3`, `F8E5M2`), 4-bit MX (`Fp4E2M1`, `Ue8m0`), normalized integers (`UNorm8`, `UNorm16`, `SNorm16`), hardware double-double (`DD128`), software quad (`F128`), and batch `BytesView` codecs."),
     ("wide", "Fixed-width wide integers", "Two's-complement 128-bit and 256-bit integers (`U128`, `I128`, `U256`, `I256`) with carry and overflow flags."),
     ("dec", "Decimal floating point", "Base-10 floating point (`Dec`) with configurable precision, exponent bounds, and rounding (`DecCtx`)."),
     ("iv", "Intervals and balls", "Verified enclosure arithmetic: real intervals (`Iv`), decorated intervals (`DecIv`, `Deco`), and arbitrary-precision balls (`Ball`)."),
-    ("alg", "Algebraic structures", "Algebra traits (`Semigroup`, `Monoid`, `Group`, `Ring`, `Field`, `OrderedField`, `Normed`), modular integers (`Mod`), Gaussian integers (`Gauss`), and polynomials (`Poly[T]`)."),
+    ("alg", "Algebraic structures", "Algebra traits (`Semigroup`..`EuclideanDomain`, `OrderedField`, `Normed`), modular integers (`Mod`, `Zp64`), Gaussian integers (`Gauss`), integer HNF (`hnf`), univariate/multivariate polynomials (`Poly[T]`, `MPoly[T]`), resultants, Sturm isolation, and real algebraic numbers (`AlgReal`)."),
 ]
 
 # What a trait buys the reader, in the spelling they will write. The promoted
@@ -88,13 +88,14 @@ TRAIT_NOTES = {
     "Neg": "unary -",
     "Eq": "== and !=",
     "Compare": "<, <=, >, >=",
+    "Debug": "to_repr()",
     "Show": "to_string()",
     "Default": "default()",
 }
 
 TRAIT_METHODS = {
     "add", "sub", "mul", "neg", "equal", "not_equal", "compare", "default",
-    "output", "to_string", "op_lt", "op_le", "op_gt", "op_ge",
+    "output", "to_string", "to_repr", "op_lt", "op_le", "op_gt", "op_ge",
 }
 
 HEAD = """<!doctype html>
@@ -159,7 +160,7 @@ def read_mbti(mbti_path: Path = MBTI) -> list[tuple[str, str]]:
     index = 0
     while index < len(lines):
         line = lines[index]
-        if line.startswith(("pub fn ", "pub(all) ", "pub struct ", "pub let ", "pub trait ")):
+        if line.startswith(("pub fn ", "pub fn[", "pub(all) ", "pub(open) ", "pub struct ", "pub let ", "pub trait ")):
             chunk = [line]
             # A declaration runs until its brackets and braces balance, which for
             # a struct or an enum is several lines and has to be counted over the
@@ -217,7 +218,7 @@ def declaration_name(signature: str) -> str | None:
     if match:
         return match.group(1)
     match = re.match(
-        r"pub(?:\(all\))? (?:struct|enum|suberror|trait) ([A-Za-z0-9_]+)", first)
+        r"pub(?:\((?:all|open)\))? (?:struct|enum|suberror|trait) ([A-Za-z0-9_]+)", first)
     if match:
         return match.group(1)
     return None
@@ -259,7 +260,7 @@ def declared_name(declaration: str) -> str | None:
     if impl:
         return impl.group(1) + "::" + impl.group(2)
     match = re.match(
-        r"(?:pub(?:\(all\))?\s+)?(?:fn|struct|enum|suberror)\s+([A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)?)",
+        r"(?:pub(?:\((?:all|open)\))?\s+)?(?:fn(?:\[[^\]]+\])?|struct|enum|suberror|trait)\s+([A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)?)",
         declaration,
     )
     if match:

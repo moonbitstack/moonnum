@@ -1,6 +1,7 @@
-// IEEE binary16, BF16, OCP FP8 (E4M3/E5M2), and binary128 quad precision.
+// IEEE binary16, BF16, OCP FP8/FP4/UE8M0, normalized fixed-point, DD128, and batch codecs.
 import {
   "moonbitlang/core/bigint",
+  "moonbitlang/core/debug",
   "moonbitstack/moonnum",
   "moonbitstack/moonnum/flag",
 }

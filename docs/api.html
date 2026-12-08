@@ -152,7 +152,7 @@
 
 <section class="api-group" id="complex-numbers">
 <h2>Complex numbers</h2>
-<p class="lede"><p><code>Complex</code>, its arithmetic, and its repr.</p></p>
+<p class="lede"><p><code>Complex</code> / <code>Complex32</code>, their arithmetic, and repr.</p></p>
 <div class="item">
 <p class="sig">pub fn <span class="name">parse_complex</span>(StringView) -&gt; Complex raise Refused</p>
 <div class="doc"><p><code>complex(text)</code>: <code>1+2j</code>, <code>(1+2j)</code>, <code>j</code>, <code>-j</code>, <code>1e3j</code>, and <code>3+5i</code>.</p>
@@ -200,6 +200,47 @@
 <p class="sig">pub fn <span class="name">Complex::pow</span>(Self, Self) -&gt; Self raise Refused</p>
 <div class="doc"><p><code>z ** w</code>, including Python&#x27;s special cases.</p>
 <p>An exponent that is a small integer is applied by repeated squaring, as CPython does; anything else goes through the polar form, which is why <code>(1+1j) ** 2</code> is exactly <code>2j</code> and <code>(1+1j) ** 2.0</code> is not.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">Complex32</span> {
+  re : Float
+  im : Float
+}</p>
+<div class="doc"><p>A single-precision complex number: <code>z.re + z.im * j</code>.</p>
+<p>Mirrors [<code>Complex</code>] for 32-bit GPU/DSP/tensor workloads while sharing the same <code>+</code>, <code>-</code>, <code>*</code>, <code>-z</code> operators and explicit [<code>Complex32::divide</code>] zero check.</p></div>
+<p class="traits">Implements <code>Add</code> (<code>+</code>) · <code>Default</code> (<code>default()</code>) · <code>Eq</code> (<code>== and !=</code>) · <code>Mul</code> (<code>*</code>) · <code>Neg</code> (<code>unary -</code>) · <code>Show</code> (<code>to_string()</code>) · <code>Sub</code> (<code>-</code>) — the methods they promote are public on <code>Complex32</code>.</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Complex32::abs</span>(Self) -&gt; Float</p>
+<div class="doc"><p>Euclidean norm <code>|self|</code>, using double-precision <code>hypot</code> recovery to avoid spurious intermediate overflow.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Complex32::conjugate</span>(Self) -&gt; Self</p>
+<div class="doc"><p>Complex conjugate <code>self.re - self.im * j</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Complex32::divide</span>(Self, Self) -&gt; Self raise Refused</p>
+<div class="doc"><p>Smith&#x27;s overflow-safe complex division <code>self / other</code>, raising <code>ZeroDivision</code> on <code>0 + 0j</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Complex32::j</span>() -&gt; Self</p>
+<div class="doc"><p>The single-precision imaginary unit <code>1j</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Complex32::new</span>(Float, Float) -&gt; Self</p>
+<div class="doc"><p>Construct <code>re + im * j</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Complex32::norm_sq</span>(Self) -&gt; Float</p>
+<div class="doc"><p>Squared Euclidean modulus <code>self.re^2 + self.im^2</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Complex32::of_complex</span>(Complex) -&gt; Self</p>
+<div class="doc"><p>Narrow a double-precision [<code>Complex</code>] to [<code>Complex32</code>].</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Complex32::to_complex</span>(Self) -&gt; Complex</p>
+<div class="doc"><p>Widen this value losslessly to a double-precision [<code>Complex</code>].</p></div>
 </div>
 </section>
 
@@ -764,7 +805,7 @@
 
 <section class="api-group" id="fractions">
 <h2>Fractions</h2>
-<p class="lede"><p>Exact rationals, kept in lowest terms.</p></p>
+<p class="lede"><p>Exact rationals (<code>Fraction</code>) and infinitesimal-extended rationals (<code>DeltaRational</code>).</p></p>
 <div class="item">
 <p class="sig">pub fn <span class="name">parse_fraction</span>(StringView) -&gt; Fraction raise Refused</p>
 <div class="doc"><p><code>Fraction(text)</code>: <code>&quot;3/4&quot;</code>, <code>&quot;-1.25&quot;</code>, <code>&quot;1e-3&quot;</code>, <code>&quot;7&quot;</code>.</p>
@@ -773,6 +814,55 @@
 <div class="item">
 <p class="sig">pub fn <span class="name">repr_fraction</span>(Fraction) -&gt; String</p>
 <div class="doc"><p><code>repr(Fraction(3, 4))</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">DeltaRational</span> {
+  real : Fraction
+  delta : Fraction
+}</p>
+<div class="doc"><p>An exact rational extended by an infinitesimal <code>δ &gt; 0</code>: <code>self.real + self.delta * δ</code>.</p>
+<p>Ordered lexicographically on <code>(real, delta)</code> so strict inequalities <code>x &lt; b</code> reduce identically to <code>x &lt;= b - δ</code>.</p></div>
+<p class="traits">Implements <code>Add</code> (<code>+</code>) · <code>Default</code> (<code>default()</code>) · <code>Neg</code> (<code>unary -</code>) · <code>Show</code> (<code>to_string()</code>) · <code>Sub</code> (<code>-</code>) — the methods they promote are public on <code>DeltaRational</code>.</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DeltaRational::approx_double</span>(Self, eps? : Double) -&gt; Double raise Refused</p>
+<div class="doc"><p>Materialize as a concrete <code>Double</code> by instantiating the positive infinitesimal <code>δ</code> with <code>eps</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DeltaRational::infinitesimal</span>(k? : Fraction) -&gt; Self</p>
+<div class="doc"><p>Infinitesimal value <code>k * δ</code> (default <code>k = 1</code>).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DeltaRational::new</span>(Fraction, Fraction) -&gt; Self</p>
+<div class="doc"><p>Construct <code>real + delta * δ</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DeltaRational::of_fraction</span>(Fraction) -&gt; Self</p>
+<div class="doc"><p>Exact rational <code>q</code> with zero infinitesimal part.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DeltaRational::of_int</span>(Int32) -&gt; Self</p>
+<div class="doc"><p>Machine integer <code>n</code> as an exact <code>DeltaRational</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DeltaRational::one</span>() -&gt; Self</p>
+<div class="doc"><p>Multiplicative identity <code>1</code> (zero infinitesimal part).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DeltaRational::scale</span>(Self, Fraction) -&gt; Self</p>
+<div class="doc"><p>Multiply by exact rational scalar <code>k</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DeltaRational::strict_gt_bound</span>(Fraction) -&gt; Self</p>
+<div class="doc"><p>Convert strict lower bound <code>&gt; bound</code> into non-strict <code>&gt;= bound + δ</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DeltaRational::strict_lt_bound</span>(Fraction) -&gt; Self</p>
+<div class="doc"><p>Convert strict upper bound <code>&lt; bound</code> into non-strict <code>&lt;= bound - δ</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DeltaRational::zero</span>() -&gt; Self</p>
+<div class="doc"><p>Additive identity <code>0</code>.</p></div>
 </div>
 <div class="item">
 <p class="sig">pub(all) struct <span class="name">Fraction</span> {
@@ -1006,11 +1096,91 @@
 <div class="doc"><p>Result value paired with accumulated status flags.</p></div>
 
 </div>
+<div class="item">
+<p class="sig">pub fn[T, U] <span class="name">Out::and_then</span>(Self[T], (T) -&gt; Self[U]) -&gt; Self[U]</p>
+<div class="doc"><p>Chain a flagged computation, merging raised flags.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn[T] <span class="name">Out::exact</span>(T) -&gt; Self[T]</p>
+<div class="doc"><p>Wrap an exact value with no flags raised.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn[T, U] <span class="name">Out::map</span>(Self[T], (T) -&gt; U) -&gt; Self[U]</p>
+<div class="doc"><p>Map the inner value while preserving flags.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn[T] <span class="name">Out::with_flags</span>(T, Flags) -&gt; Self[T]</p>
+<div class="doc"><p>Wrap a value with explicit status flags.</p></div>
+</div>
 </section>
 
 <section class="api-group" id="fp">
-<h2>IEEE and AI floats (<code>moonnum/fp</code>)</h2>
-<p class="lede"><p>Half-precision (<code>F16</code>), bfloat16 (<code>Bf16</code>), 8-bit (<code>F8E4M3</code>, <code>F8E5M2</code>), and quadruple-precision (<code>F128</code>).</p></p>
+<h2>IEEE, AI floats, and normalized lanes (<code>moonnum/fp</code>)</h2>
+<p class="lede"><p>Half-precision (<code>F16</code>), bfloat16 (<code>Bf16</code>), 8-bit (<code>F8E4M3</code>, <code>F8E5M2</code>), 4-bit MX (<code>Fp4E2M1</code>, <code>Ue8m0</code>), normalized integers (<code>UNorm8</code>, <code>UNorm16</code>, <code>SNorm16</code>), hardware double-double (<code>DD128</code>), software quad (<code>F128</code>), and batch <code>BytesView</code> codecs.</p></p>
+<div class="item">
+<p class="sig">pub fn <span class="name">decode_bf16_le</span>(BytesView) -&gt; Array[Bf16] raise @moonnum.Refused</p>
+<div class="doc"><p>Decode little-endian 2-byte lanes into <code>Bf16</code> values.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">decode_f16_le</span>(BytesView) -&gt; Array[F16] raise @moonnum.Refused</p>
+<div class="doc"><p>Decode little-endian 2-byte lanes into IEEE binary16 values.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">decode_f8e4m3</span>(BytesView) -&gt; Array[F8E4M3]</p>
+<div class="doc"><p>Decode 1-byte lanes into OCP FP8 E4M3 values.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">decode_f8e5m2</span>(BytesView) -&gt; Array[F8E5M2]</p>
+<div class="doc"><p>Decode 1-byte lanes into OCP FP8 E5M2 values.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">decode_fp4_packed</span>(BytesView, count~ : Int32) -&gt; Array[Fp4E2M1] raise @moonnum.Refused</p>
+<div class="doc"><p>Unpack <code>count</code> FP4 E2M1 elements from packed nibble bytes.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">decode_snorm16_le</span>(BytesView) -&gt; Array[SNorm16] raise @moonnum.Refused</p>
+<div class="doc"><p>Decode little-endian 2-byte lanes into <code>SNorm16</code> values.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">decode_unorm16_le</span>(BytesView) -&gt; Array[UNorm16] raise @moonnum.Refused</p>
+<div class="doc"><p>Decode little-endian 2-byte lanes into <code>UNorm16</code> values.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">decode_unorm8</span>(BytesView) -&gt; Array[UNorm8]</p>
+<div class="doc"><p>Decode raw bytes into <code>UNorm8</code> values.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">encode_bf16_le</span>(ArrayView[Bf16]) -&gt; Bytes</p>
+<div class="doc"><p>Encode a slice of <code>Bf16</code> values as little-endian 2-byte lanes.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">encode_f16_le</span>(ArrayView[F16]) -&gt; Bytes</p>
+<div class="doc"><p>Encode a slice of IEEE binary16 values as little-endian 2-byte lanes.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">encode_f8e4m3</span>(ArrayView[F8E4M3]) -&gt; Bytes</p>
+<div class="doc"><p>Encode a slice of OCP FP8 E4M3 values as 1-byte lanes.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">encode_f8e5m2</span>(ArrayView[F8E5M2]) -&gt; Bytes</p>
+<div class="doc"><p>Encode a slice of OCP FP8 E5M2 values as 1-byte lanes.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">encode_fp4_packed</span>(ArrayView[Fp4E2M1]) -&gt; Bytes</p>
+<div class="doc"><p>Pack FP4 E2M1 nibbles two per byte (even index in low nibble, odd in high).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">encode_snorm16_le</span>(ArrayView[SNorm16]) -&gt; Bytes</p>
+<div class="doc"><p>Encode a slice of <code>SNorm16</code> values as little-endian 2-byte lanes.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">encode_unorm16_le</span>(ArrayView[UNorm16]) -&gt; Bytes</p>
+<div class="doc"><p>Encode a slice of <code>UNorm16</code> values as little-endian 2-byte lanes.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">encode_unorm8</span>(ArrayView[UNorm8]) -&gt; Bytes</p>
+<div class="doc"><p>Encode a slice of <code>UNorm8</code> values as raw bytes.</p></div>
+</div>
 <div class="item">
 <p class="sig">pub(all) struct <span class="name">Bf16</span> {
   bits : UInt32
@@ -1041,6 +1211,59 @@
 </div>
 <div class="item">
 <p class="sig">pub fn <span class="name">Bf16::to_f64</span>(Self) -&gt; Double</p>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">DD128</span> {
+  hi : Double
+  lo : Double
+}</p>
+<div class="doc"><p>Quad-precision-class hardware float backed by an unevaluated pair <code>hi + lo</code> (<code>|lo| &lt;= 0.5 * ulp(hi)</code>).</p>
+<p>Gives ~106 bits of significand precision with zero heap or <code>BigInt</code> allocations for inner products, KKT residual refinement, and compensated sums.</p></div>
+<p class="traits">Implements <code>Add</code> (<code>+</code>) · <code>Default</code> (<code>default()</code>) · <code>Div</code> (<code>/</code>) · <code>Mul</code> (<code>*</code>) · <code>Neg</code> (<code>unary -</code>) · <code>Show</code> (<code>to_string()</code>) · <code>Sub</code> (<code>-</code>) — the methods they promote are public on <code>DD128</code>.</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DD128::abs</span>(Self) -&gt; Self</p>
+<div class="doc"><p>Absolute value <code>|self|</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DD128::div</span>(Self, Self) -&gt; Self</p>
+<div class="doc"><p>Double-double division <code>self / other</code> (IEEE semantics on zero divisor).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DD128::divide</span>(Self, Self) -&gt; Self raise @moonnum.Refused</p>
+<div class="doc"><p>Checked division raising <code>ZeroDivision</code> on <code>0</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DD128::dot_f64</span>(ArrayView[Double], ArrayView[Double]) -&gt; Self raise @moonnum.Refused</p>
+<div class="doc"><p>Quad-precision compensated inner product of two <code>Double</code> slices without intermediate rounding or heap allocation.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DD128::new</span>(Double, Double) -&gt; Self</p>
+<div class="doc"><p>Construct from <code>(hi, lo)</code> normalized into non-overlapping form.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DD128::of_f64</span>(Double) -&gt; Self</p>
+<div class="doc"><p>Lift a <code>Double</code> losslessly into <code>DD128</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DD128::one</span>() -&gt; Self</p>
+<div class="doc"><p>Multiplicative identity <code>1.0</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DD128::sqrt</span>(Self) -&gt; Self</p>
+<div class="doc"><p>Square root with Heron refinement to ~106 bits (<code>NaN</code> for negatives).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DD128::to_f128</span>(Self) -&gt; F128</p>
+<div class="doc"><p>Lift to software 113-bit [<code>F128</code>].</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DD128::to_f64</span>(Self) -&gt; Double</p>
+<div class="doc"><p>Round back to nearest IEEE <code>Double</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">DD128::zero</span>() -&gt; Self</p>
+<div class="doc"><p>Additive identity <code>0.0</code>.</p></div>
 </div>
 <div class="item">
 <p class="sig">pub struct <span class="name">F128</span> {
@@ -1084,6 +1307,14 @@
 <p class="sig">pub fn <span class="name">F16::from_bits</span>(UInt32) -&gt; Self</p>
 </div>
 <div class="item">
+<p class="sig">pub fn <span class="name">F16::of_f32</span>(Float) -&gt; Self</p>
+<div class="doc"><p>Convert a 32-bit <code>Float</code> to IEEE binary16, discarding flags.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F16::of_f32_out</span>(Float) -&gt; @flag.Out[Self]</p>
+<div class="doc"><p>Convert a 32-bit <code>Float</code> to IEEE binary16 with explicit status flags.</p></div>
+</div>
+<div class="item">
 <p class="sig">pub fn <span class="name">F16::of_f64</span>(Double) -&gt; Self</p>
 </div>
 <div class="item">
@@ -1091,6 +1322,10 @@
 </div>
 <div class="item">
 <p class="sig">pub fn <span class="name">F16::to_bits</span>(Self) -&gt; UInt32</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F16::to_f32</span>(Self) -&gt; Float</p>
+<div class="doc"><p>Widen this IEEE binary16 value to a 32-bit <code>Float</code>.</p></div>
 </div>
 <div class="item">
 <p class="sig">pub fn <span class="name">F16::to_f64</span>(Self) -&gt; Double</p>
@@ -1106,10 +1341,18 @@
 <p class="sig">pub fn <span class="name">F8E4M3::from_bits</span>(UInt32) -&gt; Self</p>
 </div>
 <div class="item">
+<p class="sig">pub fn <span class="name">F8E4M3::of_f32</span>(Float) -&gt; Self</p>
+<div class="doc"><p>Convert a 32-bit <code>Float</code> to OCP FP8 E4M3.</p></div>
+</div>
+<div class="item">
 <p class="sig">pub fn <span class="name">F8E4M3::of_f64</span>(Double) -&gt; Self</p>
 </div>
 <div class="item">
 <p class="sig">pub fn <span class="name">F8E4M3::to_bits</span>(Self) -&gt; UInt32</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">F8E4M3::to_f32</span>(Self) -&gt; Float</p>
+<div class="doc"><p>Widen this OCP FP8 E4M3 value to a 32-bit <code>Float</code>.</p></div>
 </div>
 <div class="item">
 <p class="sig">pub fn <span class="name">F8E4M3::to_f64</span>(Self) -&gt; Double</p>
@@ -1125,13 +1368,185 @@
 <p class="sig">pub fn <span class="name">F8E5M2::from_bits</span>(UInt32) -&gt; Self</p>
 </div>
 <div class="item">
+<p class="sig">pub fn <span class="name">F8E5M2::of_f32</span>(Float) -&gt; Self</p>
+<div class="doc"><p>Convert a 32-bit <code>Float</code> to OCP FP8 E5M2.</p></div>
+</div>
+<div class="item">
 <p class="sig">pub fn <span class="name">F8E5M2::of_f64</span>(Double) -&gt; Self</p>
 </div>
 <div class="item">
 <p class="sig">pub fn <span class="name">F8E5M2::to_bits</span>(Self) -&gt; UInt32</p>
 </div>
 <div class="item">
+<p class="sig">pub fn <span class="name">F8E5M2::to_f32</span>(Self) -&gt; Float</p>
+<div class="doc"><p>Widen this OCP FP8 E5M2 value to a 32-bit <code>Float</code>.</p></div>
+</div>
+<div class="item">
 <p class="sig">pub fn <span class="name">F8E5M2::to_f64</span>(Self) -&gt; Double</p>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">Fp4E2M1</span> {
+  bits : UInt32
+}</p>
+<div class="doc"><p>OCP MXFP4 (4-bit floating-point E2M1: 1 sign bit, 2 exponent bits, 1 mantissa bit).</p>
+<p>Encodes signed finite magnitudes <code>{0, 0.5, 1, 1.5, 2, 3, 4, 6}</code> (no Inf/NaN).</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Fp4E2M1::from_bits</span>(UInt32) -&gt; Self</p>
+<div class="doc"><p>Construct from the low 4 bits.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Fp4E2M1::of_f32</span>(Float) -&gt; Self</p>
+<div class="doc"><p>Round a 32-bit <code>Float</code> to the nearest representable E2M1 value.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Fp4E2M1::of_f64</span>(Double) -&gt; Self</p>
+<div class="doc"><p>Round <code>x</code> to the nearest representable E2M1 value (ties to even, saturating at <code>±6.0</code>).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Fp4E2M1::pack_pair</span>(Self, Self) -&gt; Byte</p>
+<div class="doc"><p>Pack two FP4 E2M1 values into one byte (<code>lo</code> in bits <code>0..3</code>, <code>hi</code> in bits <code>4..7</code>).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Fp4E2M1::to_bits</span>(Self) -&gt; UInt32</p>
+<div class="doc"><p>Return the low 4-bit encoding.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Fp4E2M1::to_f32</span>(Self) -&gt; Float</p>
+<div class="doc"><p>Decode to <code>Float</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Fp4E2M1::to_f64</span>(Self) -&gt; Double</p>
+<div class="doc"><p>Decode to <code>Double</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Fp4E2M1::unpack_pair</span>(Byte) -&gt; (Self, Self)</p>
+<div class="doc"><p>Unpack one byte into <code>(lo, hi)</code> FP4 E2M1 values.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">SNorm16</span> {
+  bits : UInt32
+}</p>
+<div class="doc"><p>Signed 16-bit normalized fixed point (<code>[-32767, 32767]</code> mapped to <code>[-1.0, 1.0]</code>, <code>-32768</code> clamped to <code>-1.0</code> per Vulkan/WebGPU rules).</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">SNorm16::from_bits</span>(UInt32) -&gt; Self</p>
+<div class="doc"><p>Construct from low 16-bit two&#x27;s complement representation.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">SNorm16::of_f32</span>(Float) -&gt; Self</p>
+<div class="doc"><p>Quantize a 32-bit <code>Float</code> into <code>SNorm16</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">SNorm16::of_f64</span>(Double) -&gt; Self</p>
+<div class="doc"><p>Quantize <code>x</code> clamped to <code>[-1.0, 1.0]</code> into <code>SNorm16</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">SNorm16::to_bits</span>(Self) -&gt; UInt32</p>
+<div class="doc"><p>Return the low 16-bit two&#x27;s complement pattern.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">SNorm16::to_f32</span>(Self) -&gt; Float</p>
+<div class="doc"><p>Convert to <code>Float</code> in <code>[-1.0, 1.0]</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">SNorm16::to_f64</span>(Self) -&gt; Double</p>
+<div class="doc"><p>Convert to <code>Double</code> in <code>[-1.0, 1.0]</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">UNorm16</span> {
+  bits : UInt32
+}</p>
+<div class="doc"><p>Unsigned 16-bit normalized fixed point (<code>0..65535</code> mapped to <code>[0.0, 1.0]</code>).</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">UNorm16::from_bits</span>(UInt32) -&gt; Self</p>
+<div class="doc"><p>Construct from low 16 bits.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">UNorm16::of_f32</span>(Float) -&gt; Self</p>
+<div class="doc"><p>Quantize a 32-bit <code>Float</code> into <code>UNorm16</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">UNorm16::of_f64</span>(Double) -&gt; Self</p>
+<div class="doc"><p>Quantize <code>x</code> clamped to <code>[0.0, 1.0]</code> into <code>UNorm16</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">UNorm16::to_bits</span>(Self) -&gt; UInt32</p>
+<div class="doc"><p>Return the low 16-bit representation.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">UNorm16::to_f32</span>(Self) -&gt; Float</p>
+<div class="doc"><p>Convert to <code>Float</code> in <code>[0.0, 1.0]</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">UNorm16::to_f64</span>(Self) -&gt; Double</p>
+<div class="doc"><p>Convert to <code>Double</code> in <code>[0.0, 1.0]</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">UNorm8</span> {
+  bits : UInt32
+}</p>
+<div class="doc"><p>Unsigned 8-bit normalized fixed point (<code>0..255</code> mapped to <code>[0.0, 1.0]</code>).</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">UNorm8::from_bits</span>(UInt32) -&gt; Self</p>
+<div class="doc"><p>Construct from low 8 bits.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">UNorm8::of_f32</span>(Float) -&gt; Self</p>
+<div class="doc"><p>Quantize a 32-bit <code>Float</code> into <code>UNorm8</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">UNorm8::of_f64</span>(Double) -&gt; Self</p>
+<div class="doc"><p>Quantize <code>x</code> clamped to <code>[0.0, 1.0]</code> into <code>UNorm8</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">UNorm8::to_bits</span>(Self) -&gt; UInt32</p>
+<div class="doc"><p>Return the low 8-bit representation.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">UNorm8::to_f32</span>(Self) -&gt; Float</p>
+<div class="doc"><p>Convert to <code>Float</code> in <code>[0.0, 1.0]</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">UNorm8::to_f64</span>(Self) -&gt; Double</p>
+<div class="doc"><p>Convert to <code>Double</code> in <code>[0.0, 1.0]</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">Ue8m0</span> {
+  bits : UInt32
+}</p>
+<div class="doc"><p>OCP MX block scale factor E8M0 (<code>2^(bits - 127)</code> for <code>0..254</code>, <code>NaN</code> for <code>255</code>).</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Ue8m0::from_bits</span>(UInt32) -&gt; Self</p>
+<div class="doc"><p>Construct from an 8-bit unsigned exponent code.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Ue8m0::of_f32</span>(Float) -&gt; Self</p>
+<div class="doc"><p>Encode a 32-bit <code>Float</code> magnitude as an E8M0 block scale.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Ue8m0::of_f64</span>(Double) -&gt; Self</p>
+<div class="doc"><p>Encode a positive finite magnitude as the nearest E8M0 power-of-two scale (clamped to <code>[2^-127, 2^127]</code>; <code>NaN</code> / <code>±Inf</code> map to <code>0xFF</code>).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Ue8m0::to_bits</span>(Self) -&gt; UInt32</p>
+<div class="doc"><p>Return the 8-bit encoding.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Ue8m0::to_f32</span>(Self) -&gt; Float</p>
+<div class="doc"><p>Decode E8M0 scale to <code>Float</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Ue8m0::to_f64</span>(Self) -&gt; Double</p>
+<div class="doc"><p>Decode E8M0 scale to <code>Double</code>.</p></div>
 </div>
 </section>
 
@@ -1487,14 +1902,59 @@
 
 <section class="api-group" id="alg">
 <h2>Algebraic structures (<code>moonnum/alg</code>)</h2>
-<p class="lede"><p>Algebra traits (<code>Semigroup</code>, <code>Monoid</code>, <code>Group</code>, <code>Ring</code>, <code>Field</code>, <code>OrderedField</code>, <code>Normed</code>), modular integers (<code>Mod</code>), Gaussian integers (<code>Gauss</code>), and polynomials (<code>Poly[T]</code>).</p></p>
+<p class="lede"><p>Algebra traits (<code>Semigroup</code>..<code>EuclideanDomain</code>, <code>OrderedField</code>, <code>Normed</code>), modular integers (<code>Mod</code>, <code>Zp64</code>), Gaussian integers (<code>Gauss</code>), integer HNF (<code>hnf</code>), univariate/multivariate polynomials (<code>Poly[T]</code>, <code>MPoly[T]</code>), resultants, Sturm isolation, and real algebraic numbers (<code>AlgReal</code>).</p></p>
+<div class="item">
+<p class="sig">pub fn <span class="name">hnf</span>(Array[Array[@bigint.BigInt]]) -&gt; (Array[Array[@bigint.BigInt]], Array[Array[@bigint.BigInt]]) raise @moonnum.Refused</p>
+<div class="doc"><p>Compute the row Hermite Normal Form <code>(H, U)</code> of an integer matrix <code>mat</code> such that <code>U</code> is unimodular (<code>det(U) = ±1</code>), <code>U * mat = H</code>, pivots <code>H[r][c_r] &gt; 0</code> appear in strictly increasing columns, entries below pivots are <code>0</code>, and entries above each pivot satisfy <code>0 &lt;= H[i][c_r] &lt; H[r][c_r]</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">isolate_real_roots</span>(Poly[@moonnum.Fraction]) -&gt; Array[AlgReal] raise @moonnum.Refused</p>
+<div class="doc"><p>Isolate all distinct real roots of <code>p</code> in strictly ascending order.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">resultant_var</span>(MPoly[@moonnum.Fraction], MPoly[@moonnum.Fraction], Int32) -&gt; MPoly[@moonnum.Fraction]</p>
+<div class="doc"><p>Exact multivariate resultant <code>Res_{x_{var_idx}}(f, g)</code> eliminating variable <code>var_idx</code> via the division-free Sylvester Samuelson-Berkowitz determinant.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">sturm_count</span>(Poly[@moonnum.Fraction], @moonnum.Fraction, @moonnum.Fraction) -&gt; Int32 raise @moonnum.Refused</p>
+<div class="doc"><p>Count the distinct real roots of <code>p</code> in the half-open interval <code>(lo, hi]</code> using Sturm&#x27;s theorem (raising <code>Domain</code> if <code>lo &gt; hi</code> or <code>p == 0</code>).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub struct <span class="name">AlgReal</span> {
+  poly : Poly[@moonnum.Fraction]
+  lo : @moonnum.Fraction
+  hi : @moonnum.Fraction
+}</p>
+<div class="doc"><p>An exact real algebraic number represented as an isolating rational interval <code>(lo, hi)</code> (or exact rational <code>lo == hi</code>) of a monic square-free polynomial.</p></div>
+<p class="traits">Implements <code>Compare</code> (<code>&lt;, &lt;=, &gt;, &gt;=</code>) · <code>Eq</code> (<code>== and !=</code>) · <code>Show</code> (<code>to_string()</code>) — the methods they promote are public on <code>AlgReal</code>.</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">AlgReal::bounds</span>(Self) -&gt; (@moonnum.Fraction, @moonnum.Fraction)</p>
+<div class="doc"><p>Lower and upper rational enclosure bounds <code>(lo, hi)</code> (<code>lo == hi</code> when rational).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">AlgReal::is_exact</span>(Self) -&gt; Bool</p>
+<div class="doc"><p>Whether this algebraic number is already an exact rational point (<code>lo == hi</code>).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">AlgReal::of_fraction</span>(@moonnum.Fraction) -&gt; Self</p>
+<div class="doc"><p>Construct an exact rational algebraic number <code>q</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">AlgReal::refine</span>(Self, @moonnum.Fraction) -&gt; Self raise @moonnum.Refused</p>
+<div class="doc"><p>Narrow the isolating interval until <code>hi - lo &lt;= width</code> (or exact rational root found).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">AlgReal::to_double</span>(Self) -&gt; Double raise @moonnum.Refused</p>
+<div class="doc"><p>Double-precision approximation within <code>&lt; 1e-16</code> relative width.</p></div>
+</div>
 <div class="item">
 <p class="sig">pub(all) struct <span class="name">Gauss</span> {
   re : @bigint.BigInt
   im : @bigint.BigInt
 }</p>
 <div class="doc"><p>Gaussian integer <code>re + im * i</code> in <code>Z[i]</code>.</p></div>
-<p class="traits">Implements <code>Add</code> (<code>+</code>) · <code>Mul</code> (<code>*</code>) · <code>Neg</code> (<code>unary -</code>) · <code>Sub</code> (<code>-</code>) · <code>Ring</code> — the methods they promote are public on <code>Gauss</code>.</p>
+<p class="traits">Implements <code>Add</code> (<code>+</code>) · <code>Mul</code> (<code>*</code>) · <code>Neg</code> (<code>unary -</code>) · <code>Sub</code> (<code>-</code>) · <code>EuclideanDomain</code> · <code>Ring</code> · <code>Semiring</code> — the methods they promote are public on <code>Gauss</code>.</p>
 </div>
 <div class="item">
 <p class="sig">pub fn <span class="name">Gauss::conj</span>(Self) -&gt; Self</p>
@@ -1510,6 +1970,58 @@
 </div>
 <div class="item">
 <p class="sig">pub fn <span class="name">Gauss::norm</span>(Self) -&gt; @bigint.BigInt</p>
+</div>
+<div class="item">
+<p class="sig">pub struct <span class="name">MPoly</span>[T] {
+  terms : Array[MTerm[T]]
+}</p>
+<div class="doc"><p>Canonical sparse multivariate polynomial over a [<code>Ring</code>].</p>
+<p>Terms are normalized so exponent vectors have no trailing zeros, appear in strictly ascending graded/lexicographic exponent order, and no term has <code>0</code> coefficient.</p></div>
+
+</div>
+<div class="item">
+<p class="sig">pub fn[T : Ring + Eq] <span class="name">MPoly::const_of</span>(T) -&gt; Self[T]</p>
+<div class="doc"><p>Constant polynomial <code>c</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn[T] <span class="name">MPoly::degree_in</span>(Self[T], Int32) -&gt; Int32</p>
+<div class="doc"><p>Maximum degree of <code>self</code> in variable <code>var_idx</code> (<code>-1</code> when <code>self == 0</code>).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn[T : Ring] <span class="name">MPoly::eval</span>(Self[T], ArrayView[T]) -&gt; T</p>
+<div class="doc"><p>Evaluate <code>self</code> at coordinate vector <code>vals</code> (omitted trailing coordinates default to <code>0</code>).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn[T : Ring + Eq] <span class="name">MPoly::from_terms</span>(Array[MTerm[T]]) -&gt; Self[T]</p>
+<div class="doc"><p>Canonicalize an array of <code>(exp, coeff)</code> terms into an [<code>MPoly</code>].</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn[T] <span class="name">MPoly::is_zero</span>(Self[T]) -&gt; Bool</p>
+<div class="doc"><p>Whether <code>self == 0</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">MPoly::partial_deriv</span>(Self[@moonnum.Fraction], Int32) -&gt; Self[@moonnum.Fraction]</p>
+<div class="doc"><p>Partial derivative <code>∂self / ∂x_{var_idx}</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn[T] <span class="name">MPoly::terms</span>(Self[T]) -&gt; ArrayView[MTerm[T]]</p>
+<div class="doc"><p>Canonical sorted terms.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn[T : Ring] <span class="name">MPoly::var_of</span>(Int32) -&gt; Self[T]</p>
+<div class="doc"><p>Generator indeterminate <code>x_{var_idx}</code> (<code>var_idx &gt;= 0</code>).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn[T] <span class="name">MPoly::zero</span>() -&gt; Self[T]</p>
+<div class="doc"><p>Zero polynomial <code>0</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(all) struct <span class="name">MTerm</span>[T] {
+  exp : Array[Int32]
+  coeff : T
+}</p>
+<div class="doc"><p>Sparse monomial term <code>coeff * prod_i x_i^{exp[i]}</code> (<code>exp</code> omits trailing zeros).</p></div>
+
 </div>
 <div class="item">
 <p class="sig">pub struct <span class="name">Mod</span> {
@@ -1534,6 +2046,134 @@
 }</p>
 <div class="doc"><p>Univariate polynomial over a <code>Ring</code> in ascending-degree order <code>coeffs[0] + coeffs[1]*x + ...</code>.</p></div>
 
+</div>
+<div class="item">
+<p class="sig">pub fn[T] <span class="name">Poly::degree</span>(Self[T]) -&gt; Int32</p>
+</div>
+<div class="item">
+<p class="sig">pub fn[T : Ring + Eq] <span class="name">Poly::deriv</span>(Self[T]) -&gt; Self[T]</p>
+<div class="doc"><p>Formal first derivative <code>p&#x27;(x)</code> over any [<code>Ring</code>].</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn[T : Field + Eq] <span class="name">Poly::div_rem</span>(Self[T], Self[T]) -&gt; (Self[T], Self[T]) raise @moonnum.Refused</p>
+</div>
+<div class="item">
+<p class="sig">pub fn[T : Ring] <span class="name">Poly::eval</span>(Self[T], T) -&gt; T</p>
+</div>
+<div class="item">
+<p class="sig">pub fn[T : Field + Eq] <span class="name">Poly::gcd</span>(Self[T], Self[T]) -&gt; Self[T] raise @moonnum.Refused</p>
+<div class="doc"><p>Monic Euclidean greatest common divisor over a [<code>Field</code>].</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn[T : Field + Eq] <span class="name">Poly::monic</span>(Self[T]) -&gt; Self[T] raise @moonnum.Refused</p>
+<div class="doc"><p>Scale a non-zero polynomial over a [<code>Field</code>] so its leading coefficient is <code>1</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn[T : Ring + Eq] <span class="name">Poly::new</span>(Array[T]) -&gt; Self[T]</p>
+</div>
+<div class="item">
+<p class="sig">pub fn[T : Field + Eq] <span class="name">Poly::resultant</span>(Self[T], Self[T]) -&gt; T raise @moonnum.Refused</p>
+<div class="doc"><p>Exact resultant <code>Res(self, other)</code> over any [<code>Field</code>] via the Euclidean resultant identity; vanishes iff <code>gcd(self, other)</code> has positive degree.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Poly::square_free</span>(Self[@moonnum.Fraction]) -&gt; Array[(Self[@moonnum.Fraction], Int32)] raise @moonnum.Refused</p>
+<div class="doc"><p>Yun&#x27;s algorithm for characteristic-0 square-free factorization over <code>Fraction</code>.</p>
+<p>Returns pairs <code>(f_i, multiplicity)</code> where each <code>f_i</code> is non-constant, monic, pairwise coprime, and square-free, and <code>prod f_i^multiplicity == self.monic()</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Poly::subresultant_prs</span>(Self[@moonnum.Fraction], Self[@moonnum.Fraction]) -&gt; Array[Self[@moonnum.Fraction]]</p>
+<div class="doc"><p>Collins/Brown subresultant polynomial remainder sequence over <code>Fraction</code> (with denominators cleared per input polynomial so exact integer inputs yield unscaled integer subresultants ending at <code>Res(self, other)</code> when coprime).</p></div>
+</div>
+<div class="item">
+<p class="sig">pub struct <span class="name">Zp64</span> {
+  val : UInt64
+  modulus : UInt64
+}</p>
+<div class="doc"><p>Element of <code>Z / mZ</code> backed by unsigned 64-bit limbs with overflow-free modular addition and multiplication up to full <code>UInt64</code> range.</p></div>
+<p class="traits">Implements <code>Show</code> (<code>to_string()</code>) — the method it promotes is public on <code>Zp64</code>.</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Zp64::inv</span>(Self) -&gt; Self raise @moonnum.Refused</p>
+<div class="doc"><p>Multiplicative inverse <code>self^(-1) mod modulus</code>, raising <code>ZeroDivision</code> when <code>gcd(val, modulus) != 1</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Zp64::modulus</span>(Self) -&gt; UInt64</p>
+<div class="doc"><p>Modulus <code>m</code> of this ring element.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Zp64::new</span>(UInt64, UInt64) -&gt; Self raise @moonnum.Refused</p>
+<div class="doc"><p>Construct <code>val mod modulus</code>, refusing <code>modulus == 0UL</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Zp64::pow</span>(Self, UInt64) -&gt; Self</p>
+<div class="doc"><p>Modular exponentiation <code>self^exp mod modulus</code> via binary squaring.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Zp64::val</span>(Self) -&gt; UInt64</p>
+<div class="doc"><p>Canonical residue in <code>0 ..&lt; modulus</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(open) trait <span class="name">EuclideanDomain</span> : Ring {
+  fn ed_is_zero(Self) -&gt; Bool
+  fn ed_div_rem(Self, Self) -&gt; (Self, Self) raise @moonnum.Refused
+  fn ed_gcd(Self, Self) -&gt; Self
+}</p>
+<div class="doc"><p>Euclidean domain extending [<code>Ring</code>] with Euclidean division and GCD.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(open) trait <span class="name">Field</span> : Ring {
+  fn f_div(Self, Self) -&gt; Self raise @moonnum.Refused
+}</p>
+<div class="doc"><p>Field extending <code>Ring</code> with multiplicative inverse/division.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(open) trait <span class="name">Group</span> : Monoid {
+  fn invert(Self) -&gt; Self
+}</p>
+<div class="doc"><p>Monoid where every element has an inverse <code>invert</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(open) trait <span class="name">Monoid</span> : Semigroup {
+  fn empty() -&gt; Self
+}</p>
+<div class="doc"><p>Semigroup with an identity element <code>empty()</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(open) trait <span class="name">Normed</span> {
+  fn norm_val(Self) -&gt; Double
+}</p>
+<div class="doc"><p>Normed space element.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(open) trait <span class="name">OrderedField</span> : Field + Compare {
+}</p>
+<div class="doc"><p>Totally ordered field.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(open) trait <span class="name">Ring</span> {
+  fn zero() -&gt; Self
+  fn one() -&gt; Self
+  fn r_add(Self, Self) -&gt; Self
+  fn r_sub(Self, Self) -&gt; Self
+  fn r_mul(Self, Self) -&gt; Self
+  fn r_neg(Self) -&gt; Self
+}</p>
+<div class="doc"><p>Commutative ring with additive and multiplicative identities.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(open) trait <span class="name">Semigroup</span> {
+  fn op_combine(Self, Self) -&gt; Self
+}</p>
+<div class="doc"><p>Associative binary operation <code>combine</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub(open) trait <span class="name">Semiring</span> {
+  fn zero() -&gt; Self
+  fn one() -&gt; Self
+  fn sr_add(Self, Self) -&gt; Self
+  fn sr_mul(Self, Self) -&gt; Self
+}</p>
+<div class="doc"><p>Algebraic semiring with additive/multiplicative identities and binary ops.</p></div>
 </div>
 </section>
 

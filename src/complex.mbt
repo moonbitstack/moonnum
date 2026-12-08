@@ -166,7 +166,7 @@ pub fn Complex::conjugate(self : Complex) -> Complex {
 /// `x` raised to a non-negative integer power by repeated squaring, which is
 /// exact where the polar form is not.
 fn pow_unsigned(x : Complex, n : Int32) -> Complex {
-  let mut result = { re: 1.0, im: 0.0, }
+  let mut result : Complex = { re: 1.0, im: 0.0, }
   let mut base = x
   let mut mask = 1
   while mask <= n {
