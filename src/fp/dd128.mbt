@@ -250,7 +250,7 @@ pub extend DD128 with Default::{default}
 pub extend DD128 with Eq::{equal, not_equal}
 
 ///|
-pub extend DD128 with Compare::{compare, op_lt, op_le, op_gt, op_ge}
+pub extend DD128 with Compare::{compare, lt, le, gt, ge}
 
 ///|
 pub extend DD128 with Show::{output, to_string}

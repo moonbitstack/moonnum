@@ -502,7 +502,7 @@ pub extend Fraction with Default::{default}
 pub extend Fraction with Eq::{equal, not_equal}
 
 ///|
-pub extend Fraction with Compare::{compare, op_lt, op_le, op_gt, op_ge}
+pub extend Fraction with Compare::{compare, lt, le, gt, ge}
 
 ///|
 pub extend Fraction with Add::{add}

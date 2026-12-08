@@ -73,16 +73,16 @@ pub fn DD128::div(Self, Self) -> Self
 pub fn DD128::divide(Self, Self) -> Self raise @moonnum.Refused
 pub fn DD128::dot_f64(ArrayView[Double], ArrayView[Double]) -> Self raise @moonnum.Refused
 pub fn DD128::equal(Self, Self) -> Bool
+pub fn DD128::ge(Self, Self) -> Bool
+pub fn DD128::gt(Self, Self) -> Bool
+pub fn DD128::le(Self, Self) -> Bool
+pub fn DD128::lt(Self, Self) -> Bool
 pub fn DD128::mul(Self, Self) -> Self
 pub fn DD128::neg(Self) -> Self
 pub fn DD128::new(Double, Double) -> Self
 pub fn DD128::not_equal(Self, Self) -> Bool
 pub fn DD128::of_f64(Double) -> Self
 pub fn DD128::one() -> Self
-pub fn DD128::op_ge(Self, Self) -> Bool
-pub fn DD128::op_gt(Self, Self) -> Bool
-pub fn DD128::op_le(Self, Self) -> Bool
-pub fn DD128::op_lt(Self, Self) -> Bool
 pub fn DD128::output(Self, &Logger) -> Unit
 pub fn DD128::sqrt(Self) -> Self
 pub fn DD128::sub(Self, Self) -> Self

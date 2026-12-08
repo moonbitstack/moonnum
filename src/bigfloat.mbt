@@ -770,7 +770,7 @@ pub extend BigFloat with Show::{to_string, output}
 pub extend BigFloat with Eq::{equal, not_equal}
 
 ///|
-pub extend BigFloat with Compare::{compare, op_lt, op_le, op_gt, op_ge}
+pub extend BigFloat with Compare::{compare, lt, le, gt, ge}
 
 ///|
 pub extend BigFloat with Add::{add}

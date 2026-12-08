@@ -717,7 +717,7 @@ pub impl Show for AlgReal with fn output(self, logger) {
 pub extend AlgReal with Eq::{equal, not_equal}
 
 ///|
-pub extend AlgReal with Compare::{op_lt, op_le, op_gt, op_ge}
+pub extend AlgReal with Compare::{lt, le, gt, ge}
 
 ///|
 pub extend AlgReal with Show::{output, to_string}

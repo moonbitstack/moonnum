@@ -95,7 +95,7 @@ TRAIT_NOTES = {
 
 TRAIT_METHODS = {
     "add", "sub", "mul", "neg", "equal", "not_equal", "compare", "default",
-    "output", "to_string", "to_repr", "op_lt", "op_le", "op_gt", "op_ge",
+    "output", "to_string", "to_repr", "lt", "le", "gt", "ge", "op_lt", "op_le", "op_gt", "op_ge",
 }
 
 HEAD = """<!doctype html>

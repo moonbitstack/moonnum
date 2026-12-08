@@ -164,4 +164,4 @@ pub extend DeltaRational with Default::{default}
 pub extend DeltaRational with Eq::{equal, not_equal}
 
 ///|
-pub extend DeltaRational with Compare::{compare, op_lt, op_le, op_gt, op_ge}
+pub extend DeltaRational with Compare::{compare, lt, le, gt, ge}

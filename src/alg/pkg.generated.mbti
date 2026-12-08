@@ -26,13 +26,13 @@ pub struct AlgReal {
 pub fn AlgReal::bounds(Self) -> (@moonnum.Fraction, @moonnum.Fraction)
 pub fn AlgReal::compare(Self, Self) -> Int32
 pub fn AlgReal::equal(Self, Self) -> Bool
+pub fn AlgReal::ge(Self, Self) -> Bool
+pub fn AlgReal::gt(Self, Self) -> Bool
 pub fn AlgReal::is_exact(Self) -> Bool
+pub fn AlgReal::le(Self, Self) -> Bool
+pub fn AlgReal::lt(Self, Self) -> Bool
 pub fn AlgReal::not_equal(Self, Self) -> Bool
 pub fn AlgReal::of_fraction(@moonnum.Fraction) -> Self
-pub fn AlgReal::op_ge(Self, Self) -> Bool
-pub fn AlgReal::op_gt(Self, Self) -> Bool
-pub fn AlgReal::op_le(Self, Self) -> Bool
-pub fn AlgReal::op_lt(Self, Self) -> Bool
 pub fn AlgReal::output(Self, &Logger) -> Unit
 pub fn AlgReal::refine(Self, @moonnum.Fraction) -> Self raise @moonnum.Refused
 pub fn AlgReal::to_double(Self) -> Double raise @moonnum.Refused
@@ -136,16 +136,16 @@ pub struct Zp64 {
 pub fn Zp64::add(Self, Self) -> Self raise @moonnum.Refused
 pub fn Zp64::compare(Self, Self) -> Int32
 pub fn Zp64::equal(Self, Self) -> Bool
+pub fn Zp64::ge(Self, Self) -> Bool
+pub fn Zp64::gt(Self, Self) -> Bool
 pub fn Zp64::inv(Self) -> Self raise @moonnum.Refused
+pub fn Zp64::le(Self, Self) -> Bool
+pub fn Zp64::lt(Self, Self) -> Bool
 pub fn Zp64::modulus(Self) -> UInt64
 pub fn Zp64::mul(Self, Self) -> Self raise @moonnum.Refused
 pub fn Zp64::neg(Self) -> Self
 pub fn Zp64::new(UInt64, UInt64) -> Self raise @moonnum.Refused
 pub fn Zp64::not_equal(Self, Self) -> Bool
-pub fn Zp64::op_ge(Self, Self) -> Bool
-pub fn Zp64::op_gt(Self, Self) -> Bool
-pub fn Zp64::op_le(Self, Self) -> Bool
-pub fn Zp64::op_lt(Self, Self) -> Bool
 pub fn Zp64::output(Self, &Logger) -> Unit
 pub fn Zp64::pow(Self, UInt64) -> Self
 pub fn Zp64::sub(Self, Self) -> Self raise @moonnum.Refused

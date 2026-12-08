@@ -170,6 +170,8 @@ pub fn BigFloat::e(context? : Context) -> Self
 pub fn BigFloat::equal(Self, Self) -> Bool
 pub fn BigFloat::exp(Self, context? : Context) -> Self
 pub fn BigFloat::expm1(Self, context? : Context) -> Self
+pub fn BigFloat::ge(Self, Self) -> Bool
+pub fn BigFloat::gt(Self, Self) -> Bool
 pub fn BigFloat::hypot(Self, Self, context? : Context) -> Self
 pub fn BigFloat::infinity() -> Self
 pub fn BigFloat::is_finite(Self) -> Bool
@@ -177,12 +179,14 @@ pub fn BigFloat::is_infinite(Self) -> Bool
 pub fn BigFloat::is_nan(Self) -> Bool
 pub fn BigFloat::is_zero(Self) -> Bool
 pub fn BigFloat::kind(Self) -> Kind
+pub fn BigFloat::le(Self, Self) -> Bool
 pub fn BigFloat::ln(Self, context? : Context) -> Self
 pub fn BigFloat::ln10(context? : Context) -> Self
 pub fn BigFloat::ln2(context? : Context) -> Self
 pub fn BigFloat::log10(Self, context? : Context) -> Self
 pub fn BigFloat::log1p(Self, context? : Context) -> Self
 pub fn BigFloat::log2(Self, context? : Context) -> Self
+pub fn BigFloat::lt(Self, Self) -> Bool
 pub fn BigFloat::mul(Self, Self) -> Self
 pub fn BigFloat::nan() -> Self
 pub fn BigFloat::neg(Self) -> Self
@@ -194,10 +198,6 @@ pub fn BigFloat::of_double(Double) -> Self
 pub fn BigFloat::of_fixed(Fixed, context? : Context) -> Self
 pub fn BigFloat::of_int(Int32, context? : Context) -> Self
 pub fn BigFloat::one(context? : Context) -> Self
-pub fn BigFloat::op_ge(Self, Self) -> Bool
-pub fn BigFloat::op_gt(Self, Self) -> Bool
-pub fn BigFloat::op_le(Self, Self) -> Bool
-pub fn BigFloat::op_lt(Self, Self) -> Bool
 pub fn BigFloat::output(Self, &Logger) -> Unit
 pub fn BigFloat::parse(StringView, context? : Context) -> Self raise Refused
 pub fn BigFloat::pi(context? : Context) -> Self
@@ -314,17 +314,17 @@ pub fn DeltaRational::approx_double(Self, eps? : Double) -> Double raise Refused
 pub fn DeltaRational::compare(Self, Self) -> Int32
 pub fn DeltaRational::default() -> Self
 pub fn DeltaRational::equal(Self, Self) -> Bool
+pub fn DeltaRational::ge(Self, Self) -> Bool
+pub fn DeltaRational::gt(Self, Self) -> Bool
 pub fn DeltaRational::infinitesimal(k? : Fraction) -> Self
+pub fn DeltaRational::le(Self, Self) -> Bool
+pub fn DeltaRational::lt(Self, Self) -> Bool
 pub fn DeltaRational::neg(Self) -> Self
 pub fn DeltaRational::new(Fraction, Fraction) -> Self
 pub fn DeltaRational::not_equal(Self, Self) -> Bool
 pub fn DeltaRational::of_fraction(Fraction) -> Self
 pub fn DeltaRational::of_int(Int32) -> Self
 pub fn DeltaRational::one() -> Self
-pub fn DeltaRational::op_ge(Self, Self) -> Bool
-pub fn DeltaRational::op_gt(Self, Self) -> Bool
-pub fn DeltaRational::op_le(Self, Self) -> Bool
-pub fn DeltaRational::op_lt(Self, Self) -> Bool
 pub fn DeltaRational::output(Self, &Logger) -> Unit
 pub fn DeltaRational::scale(Self, Fraction) -> Self
 pub fn DeltaRational::strict_gt_bound(Fraction) -> Self
@@ -355,10 +355,14 @@ pub fn Fixed::div(Self, Self) -> Self
 pub fn Fixed::equal(Self, Self) -> Bool
 pub fn Fixed::exp(Self) -> Self
 pub fn Fixed::expm1(Self) -> Self
+pub fn Fixed::ge(Self, Self) -> Bool
+pub fn Fixed::gt(Self, Self) -> Bool
 pub fn Fixed::is_zero(Self) -> Bool
+pub fn Fixed::le(Self, Self) -> Bool
 pub fn Fixed::ln(Self) -> Self
 pub fn Fixed::ln2(Int32) -> Self
 pub fn Fixed::log1p(Self) -> Self
+pub fn Fixed::lt(Self, Self) -> Bool
 pub fn Fixed::mul(Self, Self) -> Self
 pub fn Fixed::neg(Self) -> Self
 pub fn Fixed::not_equal(Self, Self) -> Bool
@@ -366,10 +370,6 @@ pub fn Fixed::of_decimal(String, Int32) -> Self
 pub fn Fixed::of_int(Int32, Int32) -> Self
 pub fn Fixed::of_scaled(String, Int32, Int32) -> Self
 pub fn Fixed::one(Int32) -> Self
-pub fn Fixed::op_ge(Self, Self) -> Bool
-pub fn Fixed::op_gt(Self, Self) -> Bool
-pub fn Fixed::op_le(Self, Self) -> Bool
-pub fn Fixed::op_lt(Self, Self) -> Bool
 pub fn Fixed::output(Self, &Logger) -> Unit
 pub fn Fixed::pi(Int32) -> Self
 pub fn Fixed::pow(Self, Self) -> Self
@@ -405,8 +405,12 @@ pub fn Fraction::equal(Self, Self) -> Bool
 pub fn Fraction::floor_big(Self) -> @bigint.BigInt
 pub fn Fraction::floor_divide_big(Self, Self) -> @bigint.BigInt raise Refused
 pub fn Fraction::format(Self, StringView) -> String raise Refused
+pub fn Fraction::ge(Self, Self) -> Bool
+pub fn Fraction::gt(Self, Self) -> Bool
 pub fn Fraction::is_integer(Self) -> Bool
+pub fn Fraction::le(Self, Self) -> Bool
 pub fn Fraction::limit_denominator(Self, max~ : @bigint.BigInt) -> Self raise Refused
+pub fn Fraction::lt(Self, Self) -> Bool
 pub fn Fraction::modulo(Self, Self) -> Self raise Refused
 pub fn Fraction::mul(Self, Self) -> Self
 pub fn Fraction::neg(Self) -> Self
@@ -415,10 +419,6 @@ pub fn Fraction::not_equal(Self, Self) -> Bool
 pub fn Fraction::numerator(Self) -> @bigint.BigInt
 pub fn Fraction::of_float(Double) -> Self raise Refused
 pub fn Fraction::of_int(@bigint.BigInt) -> Self
-pub fn Fraction::op_ge(Self, Self) -> Bool
-pub fn Fraction::op_gt(Self, Self) -> Bool
-pub fn Fraction::op_le(Self, Self) -> Bool
-pub fn Fraction::op_lt(Self, Self) -> Bool
 pub fn Fraction::output(Self, &Logger) -> Unit
 pub fn Fraction::pow(Self, @bigint.BigInt) -> Self raise Refused
 pub fn Fraction::reciprocal(Self) -> Self raise Refused

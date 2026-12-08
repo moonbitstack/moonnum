@@ -155,7 +155,7 @@ pub impl Show for Zp64 with fn output(self, logger) {
 pub extend Zp64 with Eq::{equal, not_equal}
 
 ///|
-pub extend Zp64 with Compare::{compare, op_lt, op_le, op_gt, op_ge}
+pub extend Zp64 with Compare::{compare, lt, le, gt, ge}
 
 ///|
 pub extend Zp64 with Show::{output, to_string}
