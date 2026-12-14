@@ -54,3 +54,7 @@ description = "Python's numbers for MoonBit."
 source = "src"
 
 preferred_target = "wasm-gc"
+
+import {
+  "moonbitstack/moonvar@0.3.3",
+}

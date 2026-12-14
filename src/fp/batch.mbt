@@ -2,58 +2,56 @@
 // and normalized fixed-point buffers.
 
 ///|
-fn write_u16_le_into(buf : Array[Byte], off : Int32, bits : UInt32) -> Unit {
-  buf[off] = (bits & 0xFFU).reinterpret_as_int().to_byte()
-  buf[off + 1] = ((bits >> 8) & 0xFFU).reinterpret_as_int().to_byte()
+fn encode_u16_le(count : Int32, get_bits : (Int32) -> UInt32) -> Bytes {
+  let buf = Buffer(capacity=count * 2)
+  for i in 0..<count {
+    @fixed.write_u16(buf, get_bits(i).reinterpret_as_int(), order=@fixed.Little)
+  }
+  buf.to_bytes()
 }
 
 ///|
-fn read_u16_le_at(bytes : BytesView, off : Int32) -> UInt32 {
-  bytes[off].to_uint() | (bytes[off + 1].to_uint() << 8)
+fn[T] decode_u16_le(
+  bytes : BytesView,
+  label : String,
+  from_bits : (UInt32) -> T,
+) -> Array[T] raise @moonnum.Refused {
+  if bytes.length() % 2 != 0 {
+    raise @moonnum.Refused::Domain(
+      reason="byte length must be a multiple of 2 for " + label,
+    )
+  }
+  let n = bytes.length() / 2
+  Array::makei(n, fn(i) {
+    let bits = @fixed.read_u16(bytes, at=i * 2, order=@fixed.Little)
+      .unwrap()
+      .reinterpret_as_uint()
+    from_bits(bits)
+  })
 }
 
 ///|
 /// Encode a slice of IEEE binary16 values as little-endian 2-byte lanes.
 pub fn encode_f16_le(xs : ArrayView[F16]) -> Bytes {
-  let out = Array::make(xs.length() * 2, b'\x00')
-  for i in 0..<xs.length() {
-    write_u16_le_into(out, i * 2, xs[i].to_bits())
-  }
-  Bytes::from_array(out)
+  encode_u16_le(xs.length(), fn(i) { xs[i].to_bits() })
 }
 
 ///|
 /// Decode little-endian 2-byte lanes into IEEE binary16 values.
 pub fn decode_f16_le(bytes : BytesView) -> Array[F16] raise @moonnum.Refused {
-  if bytes.length() % 2 != 0 {
-    raise @moonnum.Refused::Domain(
-      reason="byte length must be a multiple of 2 for F16",
-    )
-  }
-  let n = bytes.length() / 2
-  Array::makei(n, fn(i) { F16::from_bits(read_u16_le_at(bytes, i * 2)) })
+  decode_u16_le(bytes, "F16", F16::from_bits)
 }
 
 ///|
 /// Encode a slice of `Bf16` values as little-endian 2-byte lanes.
 pub fn encode_bf16_le(xs : ArrayView[Bf16]) -> Bytes {
-  let out = Array::make(xs.length() * 2, b'\x00')
-  for i in 0..<xs.length() {
-    write_u16_le_into(out, i * 2, xs[i].to_bits())
-  }
-  Bytes::from_array(out)
+  encode_u16_le(xs.length(), fn(i) { xs[i].to_bits() })
 }
 
 ///|
 /// Decode little-endian 2-byte lanes into `Bf16` values.
 pub fn decode_bf16_le(bytes : BytesView) -> Array[Bf16] raise @moonnum.Refused {
-  if bytes.length() % 2 != 0 {
-    raise @moonnum.Refused::Domain(
-      reason="byte length must be a multiple of 2 for Bf16",
-    )
-  }
-  let n = bytes.length() / 2
-  Array::makei(n, fn(i) { Bf16::from_bits(read_u16_le_at(bytes, i * 2)) })
+  decode_u16_le(bytes, "Bf16", Bf16::from_bits)
 }
 
 ///|
@@ -143,11 +141,7 @@ pub fn decode_unorm8(bytes : BytesView) -> Array[UNorm8] {
 ///|
 /// Encode a slice of `UNorm16` values as little-endian 2-byte lanes.
 pub fn encode_unorm16_le(xs : ArrayView[UNorm16]) -> Bytes {
-  let out = Array::make(xs.length() * 2, b'\x00')
-  for i in 0..<xs.length() {
-    write_u16_le_into(out, i * 2, xs[i].to_bits())
-  }
-  Bytes::from_array(out)
+  encode_u16_le(xs.length(), fn(i) { xs[i].to_bits() })
 }
 
 ///|
@@ -155,23 +149,13 @@ pub fn encode_unorm16_le(xs : ArrayView[UNorm16]) -> Bytes {
 pub fn decode_unorm16_le(
   bytes : BytesView,
 ) -> Array[UNorm16] raise @moonnum.Refused {
-  if bytes.length() % 2 != 0 {
-    raise @moonnum.Refused::Domain(
-      reason="byte length must be a multiple of 2 for UNorm16",
-    )
-  }
-  let n = bytes.length() / 2
-  Array::makei(n, fn(i) { UNorm16::from_bits(read_u16_le_at(bytes, i * 2)) })
+  decode_u16_le(bytes, "UNorm16", UNorm16::from_bits)
 }
 
 ///|
 /// Encode a slice of `SNorm16` values as little-endian 2-byte lanes.
 pub fn encode_snorm16_le(xs : ArrayView[SNorm16]) -> Bytes {
-  let out = Array::make(xs.length() * 2, b'\x00')
-  for i in 0..<xs.length() {
-    write_u16_le_into(out, i * 2, xs[i].to_bits())
-  }
-  Bytes::from_array(out)
+  encode_u16_le(xs.length(), fn(i) { xs[i].to_bits() })
 }
 
 ///|
@@ -179,11 +163,5 @@ pub fn encode_snorm16_le(xs : ArrayView[SNorm16]) -> Bytes {
 pub fn decode_snorm16_le(
   bytes : BytesView,
 ) -> Array[SNorm16] raise @moonnum.Refused {
-  if bytes.length() % 2 != 0 {
-    raise @moonnum.Refused::Domain(
-      reason="byte length must be a multiple of 2 for SNorm16",
-    )
-  }
-  let n = bytes.length() / 2
-  Array::makei(n, fn(i) { SNorm16::from_bits(read_u16_le_at(bytes, i * 2)) })
+  decode_u16_le(bytes, "SNorm16", SNorm16::from_bits)
 }
