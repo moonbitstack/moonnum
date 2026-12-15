@@ -330,6 +330,10 @@ library that panics on zero is worse than one that says so.
   pi to two thousand places, the format language, and a double taken apart.
 - `src/examples/` — `moon run src/examples/01-integers` and friends.
 
+## Conformance
+
+`scripts/verify_formal.py` proves 4 Z3 SMT algebraic invariants (`DeltaRational` strict inequality, `Zp64` `add_mod_u64` exactness, `HNF` unimodularity, `Sylvester` resultant) and `scripts/check_interop.py` cross-checks 54 numeric/text round-trips against CPython 3.13 in the `conformance` CI job.
+
 ## Licence
 
 Apache-2.0.
