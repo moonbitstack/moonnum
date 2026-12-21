@@ -1,6 +1,6 @@
 name = "moonbitstack/moonnum"
 
-version = "0.4.2"
+version = "0.4.3"
 
 readme = "README.md"
 
@@ -56,5 +56,5 @@ source = "src"
 preferred_target = "wasm-gc"
 
 import {
-  "moonbitstack/moonvar@0.3.4",
+  "moonbitstack/moonvar@0.3.5",
 }
