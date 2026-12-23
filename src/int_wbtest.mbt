@@ -159,14 +159,7 @@ test "a refusal names where the text stopped making sense" {
 ///|
 test "to_radix reads back through parse_int" {
   let values = [
-    0N,
-    1N,
-    -1N,
-    255N,
-    -255N,
-    4096N,
-    123456789012345678901234567890N,
-    -123456789012345678901234567890N,
+    0N, 1N, -1N, 255N, -255N, 4096N, 123456789012345678901234567890N, -123456789012345678901234567890N,
   ]
   for radix in ([2, 3, 8, 10, 16, 32, 36] : Array[Int32]) {
     for value in values {

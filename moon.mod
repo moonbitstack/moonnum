@@ -1,6 +1,6 @@
 name = "moonbitstack/moonnum"
 
-version = "0.4.3"
+version = "0.5.0"
 
 readme = "README.md"
 
@@ -46,7 +46,10 @@ keywords = [
   "numeric-tower",
   "math",
   "python",
-  "moonbit",
+  "gmp",
+  "mpfr",
+  "decimal",
+  "num-bigint",
 ]
 
 description = "Python's numbers for MoonBit."
@@ -56,5 +59,5 @@ source = "src"
 preferred_target = "wasm-gc"
 
 import {
-  "moonbitstack/moonvar@0.3.5",
+  "moonbitstack/moonvar@0.4.0",
 }

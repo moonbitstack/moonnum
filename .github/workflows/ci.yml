@@ -122,6 +122,12 @@ jobs:
           rm -rf .venv-z3
           python3 scripts/check_interop.py
 
+      - name: install system deps (z3)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends z3
+
+      - name: formal proof (moon prove)
+        run: moon prove src/laws
+
       - name: the skills are valid
         if: runner.os == 'Linux'
         run: |
