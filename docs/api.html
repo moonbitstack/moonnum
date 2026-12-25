@@ -446,6 +446,10 @@
 <div class="doc"><p><code>e^x - 1</code> at the context&#x27;s width and direction.</p></div>
 </div>
 <div class="item">
+<p class="sig">pub fn <span class="name">BigFloat::fma</span>(Self, Self, Self, context? : Context) -&gt; Self</p>
+<div class="doc"><p>Exact fused multiply-add <code>(self * b) + c</code> with a single final rounding to <code>context</code> (avoiding intermediate cancellation on <code>self * b</code>).</p></div>
+</div>
+<div class="item">
 <p class="sig">pub fn <span class="name">BigFloat::hypot</span>(Self, Self, context? : Context) -&gt; Self</p>
 <div class="doc"><p>The square root of the sum of the squares, without the overflow an intermediate square would carry: <code>math.hypot</code>.</p>
 <p>An infinity on either side answers an infinity even when the other is a NaN, which is the one place where the two wrong values do not stay wrong.</p></div>
@@ -506,6 +510,14 @@
 <div class="item">
 <p class="sig">pub fn <span class="name">BigFloat::negative_infinity</span>() -&gt; Self</p>
 <div class="doc"><p>The same, below zero.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">BigFloat::next_down</span>(Self, context? : Context) -&gt; Self</p>
+<div class="doc"><p>Greatest representable <code>BigFloat</code> strictly less than <code>self</code> at <code>context</code> precision.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">BigFloat::next_up</span>(Self, context? : Context) -&gt; Self</p>
+<div class="doc"><p>Least representable <code>BigFloat</code> strictly greater than <code>self</code> at <code>context</code> precision (stepping by 1 ULP in the significand grid).</p></div>
 </div>
 <div class="item">
 <p class="sig">pub fn <span class="name">BigFloat::nth_root</span>(Self, Int32, context? : Context) -&gt; Self</p>
@@ -886,6 +898,10 @@
 <div class="doc"><p><code>math.ceil</code>, as an integer.</p></div>
 </div>
 <div class="item">
+<p class="sig">pub fn <span class="name">Fraction::continued_fraction</span>(Self) -&gt; Array[@bigint.BigInt]</p>
+<div class="doc"><p>Finite simple continued fraction expansion <code>[a_0, a_1, ..., a_k]</code> of <code>self</code>.</p></div>
+</div>
+<div class="item">
 <p class="sig">pub fn <span class="name">Fraction::denominator</span>(Self) -&gt; @bigint.BigInt</p>
 <div class="doc"><p>The denominator, always positive.</p></div>
 </div>
@@ -927,6 +943,10 @@
 <div class="doc"><p>The numerator, with the sign.</p></div>
 </div>
 <div class="item">
+<p class="sig">pub fn <span class="name">Fraction::of_continued_fraction</span>(ArrayView[@bigint.BigInt]) -&gt; Self raise Refused</p>
+<div class="doc"><p>Reconstruct an exact <code>Fraction</code> from a non-empty continued fraction expansion <code>[a_0, a_1, ..., a_k]</code>.</p></div>
+</div>
+<div class="item">
 <p class="sig">pub fn <span class="name">Fraction::of_float</span>(Double) -&gt; Self raise Refused</p>
 <div class="doc"><p>The exact value of a float, as a fraction. <code>0.1</code> is not <code>1/10</code> here; it is <code>3602879701896397/36028797018963968</code>, which is what the double holds.</p></div>
 </div>
@@ -950,6 +970,10 @@
 <div class="item">
 <p class="sig">pub fn <span class="name">Fraction::round_big</span>(Self) -&gt; @bigint.BigInt</p>
 <div class="doc"><p><code>round(self)</code>: the nearest integer, ties to even.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Fraction::simplest_in</span>(Self, Self) -&gt; Self raise Refused</p>
+<div class="doc"><p>Simplest rational (minimum positive denominator, then minimum <code>|num|</code>) in the closed interval <code>[lo, hi]</code>, matching <code>dashu-ratio</code>&#x27;s Stern-Brocot / continued-fraction interval simplification.</p></div>
 </div>
 <div class="item">
 <p class="sig">pub fn <span class="name">Fraction::to_double</span>(Self) -&gt; Double raise Refused</p>
@@ -1747,8 +1771,24 @@
 <p class="sig">pub fn <span class="name">Dec::div_out</span>(Self, Self, ctx? : DecCtx) -&gt; @flag.Out[Self]</p>
 </div>
 <div class="item">
+<p class="sig">pub fn <span class="name">Dec::exp_out</span>(Self, ctx? : DecCtx) -&gt; @flag.Out[Self]</p>
+<div class="doc"><p>Decimal <code>exp(self)</code> rounded under <code>ctx</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::expm1_out</span>(Self, ctx? : DecCtx) -&gt; @flag.Out[Self]</p>
+<div class="doc"><p>Decimal <code>exp(self) - 1</code> avoiding catastrophic cancellation near <code>0</code>.</p></div>
+</div>
+<div class="item">
 <p class="sig">pub fn <span class="name">Dec::fma_out</span>(Self, Self, Self, ctx? : DecCtx) -&gt; @flag.Out[Self]</p>
 <div class="doc"><p>Fused multiply-add <code>(self * a) + b</code> with a single rounding.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::ln_out</span>(Self, ctx? : DecCtx) -&gt; @flag.Out[Self]</p>
+<div class="doc"><p>Decimal natural logarithm <code>ln(self)</code> rounded under <code>ctx</code>.</p></div>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Dec::log1p_out</span>(Self, ctx? : DecCtx) -&gt; @flag.Out[Self]</p>
+<div class="doc"><p>Decimal <code>ln(1 + self)</code> avoiding catastrophic cancellation near <code>0</code>.</p></div>
 </div>
 <div class="item">
 <p class="sig">pub fn <span class="name">Dec::mul_out</span>(Self, Self, ctx? : DecCtx) -&gt; @flag.Out[Self]</p>
@@ -1866,6 +1906,10 @@
 <p class="sig">pub fn <span class="name">Iv::exp</span>(Self) -&gt; Self</p>
 </div>
 <div class="item">
+<p class="sig">pub fn <span class="name">Iv::expm1</span>(Self) -&gt; Self</p>
+<div class="doc"><p>Outward-rounded interval enclosure of <code>exp(x) - 1</code>.</p></div>
+</div>
+<div class="item">
 <p class="sig">pub fn <span class="name">Iv::hull</span>(Self, Self) -&gt; Self</p>
 </div>
 <div class="item">
@@ -1873,6 +1917,10 @@
 </div>
 <div class="item">
 <p class="sig">pub fn <span class="name">Iv::ln</span>(Self) -&gt; Self</p>
+</div>
+<div class="item">
+<p class="sig">pub fn <span class="name">Iv::log1p</span>(Self) -&gt; Self</p>
+<div class="doc"><p>Outward-rounded interval enclosure of <code>ln(1 + x)</code> over <code>x &gt; -1</code>.</p></div>
 </div>
 <div class="item">
 <p class="sig">pub fn <span class="name">Iv::meet</span>(Self, Self) -&gt; Self</p>

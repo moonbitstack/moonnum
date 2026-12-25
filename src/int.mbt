@@ -581,3 +581,126 @@ pub fn of_bytes(
   }
   value
 }
+
+///|
+/// Exact integer square root and remainder `(r, rem)` such that
+/// `r^2 + rem == n` and `0 <= rem < 2r + 1`.
+pub fn isqrt_rem(
+  n : @bigint.BigInt,
+) -> (@bigint.BigInt, @bigint.BigInt) raise Refused {
+  let r = isqrt(n)
+  (r, n - r * r)
+}
+
+///|
+/// Exact integer `k`-th root truncated toward zero (`r^k <= n < (r+1)^k` for
+/// `n >= 0`; odd roots of negative integers return `-iroot(-n, k)`).
+pub fn iroot(n : @bigint.BigInt, k : Int32) -> @bigint.BigInt raise Refused {
+  if k <= 0 {
+    raise Domain(reason="root degree must be positive")
+  }
+  if n < 0N {
+    if k % 2 == 0 {
+      raise Domain(reason="even root of negative integer is undefined")
+    }
+    return -iroot(-n, k)
+  }
+  if n == 0N || n == 1N || k == 1 {
+    return n
+  }
+  if k == 2 {
+    return isqrt(n)
+  }
+  let kb = @bigint.BigInt::from_int(k)
+  let km1 = @bigint.BigInt::from_int(k - 1)
+  let shift = (n.bit_length() + k - 1) / k
+  let mut x = 1N << shift
+  for ;; {
+    let xp = x.pow(km1)
+    let next = (km1 * x + n / xp) / kb
+    if next >= x {
+      return x
+    }
+    x = next
+  }
+}
+
+///|
+fn mod_pow_raw(
+  base : @bigint.BigInt,
+  exp : @bigint.BigInt,
+  modulus : @bigint.BigInt,
+) -> @bigint.BigInt {
+  let mut b = base % modulus
+  let mut e = exp
+  let mut acc = 1N
+  while e > 0N {
+    if (e & 1N) == 1N {
+      acc = acc * b % modulus
+    }
+    b = b * b % modulus
+    e = e >> 1
+  }
+  acc
+}
+
+///|
+/// Deterministic Miller-Rabin primality test (exact for all 64-bit integers and
+/// tested against 12 strong prime bases for larger `@bigint.BigInt` values).
+pub fn is_prime(n : @bigint.BigInt) -> Bool {
+  if n < 2N {
+    return false
+  }
+  let small : Array[@bigint.BigInt] = [
+    2N, 3N, 5N, 7N, 11N, 13N, 17N, 19N, 23N, 29N, 31N, 37N,
+  ]
+  for p in small {
+    if n == p {
+      return true
+    }
+    if n % p == 0N {
+      return false
+    }
+  }
+  let n_minus_1 = n - 1N
+  let mut d = n_minus_1
+  let mut s = 0
+  while (d & 1N) == 0N {
+    d = d >> 1
+    s += 1
+  }
+  for a in small {
+    if a >= n {
+      continue
+    }
+    let mut x = mod_pow_raw(a, d, n)
+    if x == 1N || x == n_minus_1 {
+      continue
+    }
+    let mut composite = true
+    for _ in 1..<s {
+      x = x * x % n
+      if x == n_minus_1 {
+        composite = false
+        break
+      }
+    }
+    if composite {
+      return false
+    }
+  }
+  true
+}
+
+///|
+/// Smallest prime strictly greater than `n` (or `2` when `n < 2`).
+pub fn next_prime(n : @bigint.BigInt) -> @bigint.BigInt {
+  if n < 2N {
+    return 2N
+  }
+  let mut cand = if (n & 1N) == 0N { n + 1N } else { n + 2N }
+  while !is_prime(cand) {
+    cand = cand + 2N
+  }
+  cand
+}

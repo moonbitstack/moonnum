@@ -53,9 +53,11 @@ pub fn Iv::contains(Self, Double) -> Bool
 pub fn Iv::cos(Self) -> Self
 pub fn Iv::div(Self, Self) -> Self
 pub fn Iv::exp(Self) -> Self
+pub fn Iv::expm1(Self) -> Self
 pub fn Iv::hull(Self, Self) -> Self
 pub fn Iv::is_empty(Self) -> Bool
 pub fn Iv::ln(Self) -> Self
+pub fn Iv::log1p(Self) -> Self
 pub fn Iv::meet(Self, Self) -> Self
 pub fn Iv::mid(Self) -> Double
 pub fn Iv::mul(Self, Self) -> Self

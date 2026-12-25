@@ -18,4 +18,19 @@ test "Dec exact decimal arithmetic, quantize, sqrt, fma, and flags" {
 
   let f = Dec::parse("0.1").fma_out(Dec::parse("0.2"), Dec::parse("0.08"))
   assert_eq(f.val.to_string(), "0.10")
+
+  // Cancellation-free expm1 / log1p near zero (mpmath reference: 1e-20 + 0.5e-40)
+  let tiny = Dec::parse("1e-20")
+  let e_tiny = tiny.expm1_out(ctx=DecCtx::new(prec=25))
+  assert_true(e_tiny.val.coeff.to_string().has_prefix("1000000000000000000005"))
+  assert_eq(e_tiny.val.exp + e_tiny.val.coeff.to_string().length() - 1, -20)
+  let l_tiny = tiny.log1p_out(ctx=DecCtx::new(prec=25))
+  assert_true(l_tiny.val.coeff.to_string().has_prefix("999999999999999999995"))
+  assert_eq(l_tiny.val.exp + l_tiny.val.coeff.to_string().length() - 1, -21)
+
+  let e1 = Dec::of_int(1).exp_out(ctx=DecCtx::new(prec=15))
+  assert_true(e1.val.to_string().has_prefix("2.7182818284590"))
+  let ln2 = Dec::of_int(2).ln_out(ctx=DecCtx::new(prec=15))
+  assert_true(ln2.val.to_string().has_prefix("0.6931471805599"))
+  assert_true(Dec::of_int(-2).log1p_out().flags.has(@flag.invalid))
 }

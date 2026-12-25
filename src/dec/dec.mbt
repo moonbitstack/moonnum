@@ -584,6 +584,240 @@ pub fn Dec::fma_out(
 }
 
 ///|
+fn dec_nan(flags : @flag.Flags) -> @flag.Out[Dec] {
+  @flag.Out::with_flags(
+    {
+      sign: 1,
+      coeff: @bigint.BigInt::from_int(0),
+      exp: 0,
+      kind: @moonnum.Kind::NotANumber,
+    },
+    flags,
+  )
+}
+
+///|
+fn dec_from_bigfloat(bf : @moonnum.BigFloat, ctx : DecCtx) -> @flag.Out[Dec] {
+  match bf.kind() {
+    @moonnum.Kind::NotANumber => dec_nan(@flag.invalid)
+    @moonnum.Kind::PositiveInfinity =>
+      @flag.Out::with_flags(
+        {
+          sign: 1,
+          coeff: @bigint.BigInt::from_int(0),
+          exp: 0,
+          kind: @moonnum.Kind::PositiveInfinity,
+        },
+        @flag.overflow.merge(@flag.inexact),
+      )
+    @moonnum.Kind::NegativeInfinity =>
+      @flag.Out::with_flags(
+        {
+          sign: -1,
+          coeff: @bigint.BigInt::from_int(0),
+          exp: 0,
+          kind: @moonnum.Kind::NegativeInfinity,
+        },
+        @flag.overflow.merge(@flag.inexact),
+      )
+    @moonnum.Kind::Finite => {
+      let digits = ctx.prec + 12
+      let s = bf.to_significant(digits)
+      let parsed = try! Dec::parse(s)
+      let out = finalize(parsed.sign, parsed.coeff, parsed.exp, ctx)
+      { val: out.val, flags: out.flags.merge(@flag.inexact), }
+    }
+  }
+}
+
+///|
+/// Decimal `exp(self)` rounded under `ctx`.
+pub fn Dec::exp_out(self : Dec, ctx~ : DecCtx = default_ctx) -> @flag.Out[Dec] {
+  match self.kind {
+    @moonnum.Kind::NotANumber => return dec_nan(@flag.invalid)
+    @moonnum.Kind::PositiveInfinity =>
+      return @flag.Out::exact({
+        sign: 1,
+        coeff: @bigint.BigInt::from_int(0),
+        exp: 0,
+        kind: @moonnum.Kind::PositiveInfinity,
+      })
+    @moonnum.Kind::NegativeInfinity => return @flag.Out::exact(Dec::zero())
+    @moonnum.Kind::Finite => ()
+  }
+  if self.coeff.is_zero() {
+    return @flag.Out::exact(Dec::of_int(1))
+  }
+  let bf_ctx = @moonnum.Context::new((ctx.prec + 18) * 4)
+  let bf = try! @moonnum.BigFloat::parse(self.to_string(), context=bf_ctx)
+  dec_from_bigfloat(bf.exp(context=bf_ctx), ctx)
+}
+
+///|
+/// Decimal `exp(self) - 1` avoiding catastrophic cancellation near `0`.
+pub fn Dec::expm1_out(
+  self : Dec,
+  ctx~ : DecCtx = default_ctx,
+) -> @flag.Out[Dec] {
+  match self.kind {
+    @moonnum.Kind::NotANumber => return dec_nan(@flag.invalid)
+    @moonnum.Kind::PositiveInfinity =>
+      return @flag.Out::exact({
+        sign: 1,
+        coeff: @bigint.BigInt::from_int(0),
+        exp: 0,
+        kind: @moonnum.Kind::PositiveInfinity,
+      })
+    @moonnum.Kind::NegativeInfinity => return @flag.Out::exact(Dec::of_int(-1))
+    @moonnum.Kind::Finite => ()
+  }
+  if self.coeff.is_zero() {
+    return @flag.Out::exact(Dec::zero())
+  }
+  let adj_exp = self.exp + count_digits(self.coeff) - 1
+  if adj_exp <= -3 {
+    // Pure decimal Taylor series x + x^2/2! + x^3/3! + ... avoids any base-2 drift.
+    let work = DecCtx::new(
+      prec=ctx.prec + 12,
+      round=@moonnum.Rounding::Nearest,
+      emin=ctx.emin - 64,
+      emax=ctx.emax + 64,
+    )
+    let mut term = self
+    let mut sum = self
+    let mut k = 2
+    while k <= ctx.prec + 16 {
+      term = term.mul_out(self, ctx=work).val.div_out(Dec::of_int(k), ctx=work).val
+      if term.coeff.is_zero() {
+        break
+      }
+      let next = sum.add_out(term, ctx=work).val
+      if next == sum {
+        break
+      }
+      sum = next
+      k += 1
+    }
+    let out = finalize(sum.sign, sum.coeff, sum.exp, ctx)
+    return { val: out.val, flags: out.flags.merge(@flag.inexact), }
+  }
+  let bf_ctx = @moonnum.Context::new((ctx.prec + 18) * 4)
+  let bf = try! @moonnum.BigFloat::parse(self.to_string(), context=bf_ctx)
+  dec_from_bigfloat(bf.expm1(context=bf_ctx), ctx)
+}
+
+///|
+/// Decimal natural logarithm `ln(self)` rounded under `ctx`.
+pub fn Dec::ln_out(self : Dec, ctx~ : DecCtx = default_ctx) -> @flag.Out[Dec] {
+  match self.kind {
+    @moonnum.Kind::NotANumber | @moonnum.Kind::NegativeInfinity =>
+      return dec_nan(@flag.invalid)
+    @moonnum.Kind::PositiveInfinity =>
+      return @flag.Out::exact({
+        sign: 1,
+        coeff: @bigint.BigInt::from_int(0),
+        exp: 0,
+        kind: @moonnum.Kind::PositiveInfinity,
+      })
+    @moonnum.Kind::Finite => ()
+  }
+  if self.coeff.is_zero() {
+    return @flag.Out::with_flags(
+      {
+        sign: -1,
+        coeff: @bigint.BigInt::from_int(0),
+        exp: 0,
+        kind: @moonnum.Kind::NegativeInfinity,
+      },
+      @flag.div_zero,
+    )
+  }
+  if self.sign < 0 {
+    return dec_nan(@flag.invalid)
+  }
+  if self.sign > 0 &&
+    self.coeff == pow10(if self.exp < 0 { -self.exp } else { 0 }) &&
+    self.exp <= 0 {
+    return @flag.Out::exact(Dec::zero())
+  }
+  let bf_ctx = @moonnum.Context::new((ctx.prec + 18) * 4)
+  let bf = try! @moonnum.BigFloat::parse(self.to_string(), context=bf_ctx)
+  dec_from_bigfloat(bf.ln(context=bf_ctx), ctx)
+}
+
+///|
+/// Decimal `ln(1 + self)` avoiding catastrophic cancellation near `0`.
+pub fn Dec::log1p_out(
+  self : Dec,
+  ctx~ : DecCtx = default_ctx,
+) -> @flag.Out[Dec] {
+  match self.kind {
+    @moonnum.Kind::NotANumber | @moonnum.Kind::NegativeInfinity =>
+      return dec_nan(@flag.invalid)
+    @moonnum.Kind::PositiveInfinity =>
+      return @flag.Out::exact({
+        sign: 1,
+        coeff: @bigint.BigInt::from_int(0),
+        exp: 0,
+        kind: @moonnum.Kind::PositiveInfinity,
+      })
+    @moonnum.Kind::Finite => ()
+  }
+  if self.coeff.is_zero() {
+    return @flag.Out::exact(Dec::zero())
+  }
+  let adj_exp = self.exp + count_digits(self.coeff) - 1
+  if adj_exp <= -3 {
+    // Pure decimal alternating series x - x^2/2 + x^3/3 - ...
+    let work = DecCtx::new(
+      prec=ctx.prec + 12,
+      round=@moonnum.Rounding::Nearest,
+      emin=ctx.emin - 64,
+      emax=ctx.emax + 64,
+    )
+    let mut pow_x = self
+    let mut sum = self
+    let mut k = 2
+    while k <= ctx.prec + 16 {
+      pow_x = pow_x.mul_out(self, ctx=work).val.neg()
+      if pow_x.coeff.is_zero() {
+        break
+      }
+      let term = pow_x.div_out(Dec::of_int(k), ctx=work).val
+      let next = sum.add_out(term, ctx=work).val
+      if next == sum {
+        break
+      }
+      sum = next
+      k += 1
+    }
+    let out = finalize(sum.sign, sum.coeff, sum.exp, ctx)
+    return { val: out.val, flags: out.flags.merge(@flag.inexact), }
+  }
+  let one_plus = Dec::of_int(1).add_out(
+      self,
+      ctx=DecCtx::new(prec=ctx.prec + 18),
+    ).val
+  if one_plus.coeff.is_zero() {
+    return @flag.Out::with_flags(
+      {
+        sign: -1,
+        coeff: @bigint.BigInt::from_int(0),
+        exp: 0,
+        kind: @moonnum.Kind::NegativeInfinity,
+      },
+      @flag.div_zero,
+    )
+  }
+  if one_plus.sign < 0 {
+    return dec_nan(@flag.invalid)
+  }
+  let bf_ctx = @moonnum.Context::new((ctx.prec + 18) * 4)
+  let bf = try! @moonnum.BigFloat::parse(self.to_string(), context=bf_ctx)
+  dec_from_bigfloat(bf.log1p(context=bf_ctx), ctx)
+}
+
+///|
 pub impl Add for Dec with fn add(self, other) {
   self.add(other)
 }

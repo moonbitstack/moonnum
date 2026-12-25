@@ -29,4 +29,11 @@ test "Iv enclosure, DecIv decorations, and Ball containment" {
   )
   let bp = b1.mul(b2)
   assert_true(bp.contains(@moonnum.BigFloat::of_double(2.05 * 3.05)))
+
+  let tiny = Iv::point(1.0e-15)
+  let em = tiny.expm1()
+  assert_true(em.contains(1.0e-15 + 5.0e-31) && em.lo > 1.0e-15)
+  let lp = tiny.log1p()
+  assert_true(lp.contains(1.0e-15 - 5.0e-31) && lp.hi < 1.0e-15)
+  assert_true(Iv::new(-5.0, -2.0).log1p().is_empty())
 }

@@ -488,6 +488,132 @@ pub fn Fraction::divide(
 }
 
 ///|
+/// Finite simple continued fraction expansion `[a_0, a_1, ..., a_k]` of `self`.
+pub fn Fraction::continued_fraction(self : Fraction) -> Array[@bigint.BigInt] {
+  let terms : Array[@bigint.BigInt] = []
+  let mut a = self.num
+  let mut b = self.den
+  while b != 0N {
+    let q = floor_div_raw(a, b)
+    let r = a - q * b
+    terms.push(q)
+    a = b
+    b = r
+  }
+  terms
+}
+
+///|
+/// Reconstruct an exact `Fraction` from a non-empty continued fraction
+/// expansion `[a_0, a_1, ..., a_k]`.
+pub fn Fraction::of_continued_fraction(
+  terms : ArrayView[@bigint.BigInt],
+) -> Fraction raise Refused {
+  if terms.is_empty() {
+    raise Domain(reason="continued fraction cannot be empty")
+  }
+  let mut num = terms[terms.length() - 1]
+  let mut den = 1N
+  let mut i = terms.length() - 2
+  while i >= 0 {
+    if num == 0N {
+      raise ZeroDivision
+    }
+    let next_num = terms[i] * num + den
+    let next_den = num
+    num = next_num
+    den = next_den
+    i -= 1
+  }
+  make(num, den)
+}
+
+///|
+/// Simplest rational (minimum positive denominator, then minimum `|num|`) in
+/// the closed interval `[lo, hi]`, matching `dashu-ratio`'s Stern-Brocot /
+/// continued-fraction interval simplification.
+pub fn Fraction::simplest_in(
+  lo : Fraction,
+  hi : Fraction,
+) -> Fraction raise Refused {
+  if lo > hi {
+    raise Domain(reason="simplest_in requires lo <= hi")
+  }
+  if lo == hi {
+    return lo
+  }
+  if lo.num <= 0N && hi.num >= 0N {
+    return { num: 0N, den: 1N, }
+  }
+  if hi.num < 0N {
+    let pos = Fraction::simplest_in(-hi, -lo)
+    return -pos
+  }
+  // Both lo and hi are strictly positive; expand continued fractions and take
+  // the first diverging partial quotient.
+  let cf_lo = lo.continued_fraction()
+  let cf_hi = hi.continued_fraction()
+  // Also consider the alternate canonical form [..., a_k - 1, 1] for lo/hi
+  // and select the valid candidate in [lo, hi] with minimal denominator.
+  fn alt_cf(cf : Array[@bigint.BigInt]) -> Array[@bigint.BigInt] {
+    let n = cf.length()
+    if n > 0 && cf[n - 1] > 1N {
+      let out = cf.copy()
+      out[n - 1] = out[n - 1] - 1N
+      out.push(1N)
+      out
+    } else {
+      cf
+    }
+  }
+  fn pick_cf(
+    a : Array[@bigint.BigInt],
+    b : Array[@bigint.BigInt],
+  ) -> Fraction raise Refused {
+    let out : Array[@bigint.BigInt] = []
+    let mut i = 0
+    while i < a.length() && i < b.length() {
+      if a[i] == b[i] {
+        out.push(a[i])
+        i += 1
+      } else {
+        let mn = if a[i] < b[i] { a[i] } else { b[i] }
+        out.push(mn + 1N)
+        return Fraction::of_continued_fraction(out[:])
+      }
+    }
+    if i < a.length() {
+      out.push(a[i] + 1N)
+    } else if i < b.length() {
+      out.push(b[i] + 1N)
+    }
+    Fraction::of_continued_fraction(out[:])
+  }
+  let mut best : Fraction? = None
+  let candidates : Array[Fraction] = [
+    lo,
+    hi,
+    pick_cf(cf_lo, cf_hi),
+    pick_cf(alt_cf(cf_lo), cf_hi),
+    pick_cf(cf_lo, alt_cf(cf_hi)),
+    pick_cf(alt_cf(cf_lo), alt_cf(cf_hi)),
+  ]
+  for cand in candidates {
+    if cand >= lo && cand <= hi {
+      match best {
+        None => best = Some(cand)
+        Some(prev) =>
+          if cand.den < prev.den ||
+            (cand.den == prev.den && cand.abs().num < prev.abs().num) {
+            best = Some(cand)
+          }
+      }
+    }
+  }
+  best.unwrap_or(lo)
+}
+
+///|
 pub impl Neg for Fraction with fn neg(self) {
   { num: -self.num, den: self.den, }
 }

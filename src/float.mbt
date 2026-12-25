@@ -495,3 +495,61 @@ pub fn as_ratio(d : Double) -> Fraction raise Refused {
   let (neg, num, den) = double_ratio(d)
   make(if neg { -num } else { num }, den)
 }
+
+///|
+/// Accurate `exp(x) - 1` avoiding catastrophic cancellation near `0.0`.
+pub fn expm1_f64(x : Double) -> Double {
+  if x.is_nan() || x == 0.0 {
+    return x
+  }
+  if x == @double.infinity {
+    return @double.infinity
+  }
+  if x == -@double.infinity {
+    return -1.0
+  }
+  let ax = if x < 0.0 { -x } else { x }
+  if ax < 1.0e-5 {
+    // x + x^2/2 + x^3/6 + x^4/24 + x^5/120
+    let x2 = x * x
+    x + x2 * (0.5 + x * (1.0 / 6.0 + x * (1.0 / 24.0 + x / 120.0)))
+  } else if ax < 0.5 {
+    let u = @math.exp(x)
+    if u == 1.0 {
+      x
+    } else if u - 1.0 == -1.0 {
+      -1.0
+    } else {
+      (u - 1.0) * x / @math.ln(u)
+    }
+  } else {
+    @math.exp(x) - 1.0
+  }
+}
+
+///|
+/// Accurate `ln(1 + x)` avoiding catastrophic cancellation near `0.0`.
+pub fn log1p_f64(x : Double) -> Double {
+  if x.is_nan() || x < -1.0 {
+    return @double.not_a_number
+  }
+  if x == -1.0 {
+    return -@double.infinity
+  }
+  if x == @double.infinity || x == 0.0 {
+    return x
+  }
+  let ax = if x < 0.0 { -x } else { x }
+  if ax < 1.0e-5 {
+    // x - x^2/2 + x^3/3 - x^4/4 + x^5/5
+    let x2 = x * x
+    x - x2 * (0.5 - x * (1.0 / 3.0 - x * (0.25 - x * 0.2)))
+  } else {
+    let u = 1.0 + x
+    if u == 1.0 {
+      x
+    } else {
+      @math.ln(u) * (x / (u - 1.0))
+    }
+  }
+}

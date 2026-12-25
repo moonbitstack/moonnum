@@ -25,7 +25,11 @@ pub fn Dec::add(Self, Self) -> Self
 pub fn Dec::add_out(Self, Self, ctx? : DecCtx) -> @flag.Out[Self]
 pub fn Dec::div(Self, Self) -> Self
 pub fn Dec::div_out(Self, Self, ctx? : DecCtx) -> @flag.Out[Self]
+pub fn Dec::exp_out(Self, ctx? : DecCtx) -> @flag.Out[Self]
+pub fn Dec::expm1_out(Self, ctx? : DecCtx) -> @flag.Out[Self]
 pub fn Dec::fma_out(Self, Self, Self, ctx? : DecCtx) -> @flag.Out[Self]
+pub fn Dec::ln_out(Self, ctx? : DecCtx) -> @flag.Out[Self]
+pub fn Dec::log1p_out(Self, ctx? : DecCtx) -> @flag.Out[Self]
 pub fn Dec::mul(Self, Self) -> Self
 pub fn Dec::mul_out(Self, Self, ctx? : DecCtx) -> @flag.Out[Self]
 pub fn Dec::neg(Self) -> Self

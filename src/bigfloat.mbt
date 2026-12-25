@@ -643,6 +643,112 @@ pub fn BigFloat::divide(
 }
 
 ///|
+/// Exact fused multiply-add `(self * b) + c` with a single final rounding to
+/// `context` (avoiding intermediate cancellation on `self * b`).
+pub fn BigFloat::fma(
+  self : BigFloat,
+  b : BigFloat,
+  c : BigFloat,
+  context? : Context,
+) -> BigFloat {
+  let implied_prec = {
+    let p1 = if self.precision >= b.precision {
+      self.precision
+    } else {
+      b.precision
+    }
+    if p1 >= c.precision {
+      p1
+    } else {
+      c.precision
+    }
+  }
+  let ctx = context_of(context, {
+    precision: implied_prec,
+    rounding: Rounding::Nearest,
+  })
+  let prec = ctx.precision
+  match (self.kind, b.kind) {
+    (NotANumber, _) | (_, NotANumber) => nan_at(prec)
+    (Finite, Finite) => {
+      if c.kind != Finite {
+        return add_rounded(finite_at(0N, 0, prec), c, ctx)
+      }
+      let prod_m = self.mantissa * b.mantissa
+      let prod_e = self.exponent + b.exponent
+      if prod_m.is_zero() {
+        return rounded_at(c.mantissa, c.exponent, prec, ctx.rounding, false)
+      }
+      if c.mantissa.is_zero() {
+        return rounded_at(prod_m, prod_e, prec, ctx.rounding, false)
+      }
+      let prod_exact : BigFloat = {
+        kind: Finite,
+        mantissa: prod_m,
+        exponent: prod_e,
+        precision: prod_m.bit_length() + 1,
+      }
+      add_finite(prod_exact, c, prec, ctx.rounding)
+    }
+    _ => {
+      let prod = mul_rounded(self, b, ctx)
+      add_rounded(prod, c, ctx)
+    }
+  }
+}
+
+///|
+/// Least representable `BigFloat` strictly greater than `self` at `context`
+/// precision (stepping by 1 ULP in the significand grid).
+pub fn BigFloat::next_up(self : BigFloat, context? : Context) -> BigFloat {
+  let ctx = context_of(context, inherited_unary(self))
+  let prec = ctx.precision
+  match self.kind {
+    NotANumber => nan_at(prec)
+    PositiveInfinity => infinity_at(false, prec)
+    NegativeInfinity => finite_at(-((1N << prec) - 1N), 0, prec)
+    Finite => {
+      if self.mantissa.is_zero() {
+        return finite_at(1N, -prec, prec)
+      }
+      let cur = rounded_at(
+        self.mantissa,
+        self.exponent,
+        prec,
+        Rounding::Nearest,
+        false,
+      )
+      let mag = magnitude(cur.mantissa)
+      let len = mag.bit_length()
+      let shift = prec - len
+      let aligned = if shift > 0 { mag << shift } else { mag }
+      let exp = if shift > 0 { cur.exponent - shift } else { cur.exponent }
+      if cur.mantissa > 0N {
+        rounded_at(aligned + 1N, exp, prec, Rounding::Ceiling, false)
+        // Negative value moving toward zero: shrink by 1 ULP (or 1/2 ULP at power of two)
+      } else if aligned == 1N << (prec - 1) {
+        rounded_at(
+          -((aligned << 1) - 1N),
+          exp - 1,
+          prec,
+          Rounding::Ceiling,
+          false,
+        )
+      } else {
+        rounded_at(-(aligned - 1N), exp, prec, Rounding::Ceiling, false)
+      }
+    }
+  }
+}
+
+///|
+/// Greatest representable `BigFloat` strictly less than `self` at `context`
+/// precision.
+pub fn BigFloat::next_down(self : BigFloat, context? : Context) -> BigFloat {
+  neg_special(neg_special(self).next_up(context?))
+}
+
+///|
 /// Two values with the same sign, or neither with one.
 fn same_side(a : BigFloat, b : BigFloat) -> Bool {
   (a.mantissa < 0N) == (b.mantissa < 0N)

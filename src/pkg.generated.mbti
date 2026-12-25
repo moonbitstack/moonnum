@@ -23,6 +23,8 @@ pub let context_default : Context
 
 pub fn divmod(@bigint.BigInt, @bigint.BigInt) -> (@bigint.BigInt, @bigint.BigInt) raise Refused
 
+pub fn expm1_f64(Double) -> Double
+
 pub fn factorial(@bigint.BigInt) -> @bigint.BigInt raise Refused
 
 pub fn float_hex(Double) -> String
@@ -47,11 +49,21 @@ pub fn gcd_ext(@bigint.BigInt, @bigint.BigInt) -> (@bigint.BigInt, @bigint.BigIn
 
 pub fn ilog(@bigint.BigInt, base? : @bigint.BigInt) -> Int32 raise Refused
 
+pub fn iroot(@bigint.BigInt, Int32) -> @bigint.BigInt raise Refused
+
 pub fn is_integer(Double) -> Bool
+
+pub fn is_prime(@bigint.BigInt) -> Bool
 
 pub fn isqrt(@bigint.BigInt) -> @bigint.BigInt raise Refused
 
+pub fn isqrt_rem(@bigint.BigInt) -> (@bigint.BigInt, @bigint.BigInt) raise Refused
+
 pub fn lcm(@bigint.BigInt, @bigint.BigInt) -> @bigint.BigInt
+
+pub fn log1p_f64(Double) -> Double
+
+pub fn next_prime(@bigint.BigInt) -> @bigint.BigInt
 
 pub fn of_bytes(BytesView, big? : Bool, signed? : Bool) -> @bigint.BigInt
 
@@ -170,6 +182,7 @@ pub fn BigFloat::e(context? : Context) -> Self
 pub fn BigFloat::equal(Self, Self) -> Bool
 pub fn BigFloat::exp(Self, context? : Context) -> Self
 pub fn BigFloat::expm1(Self, context? : Context) -> Self
+pub fn BigFloat::fma(Self, Self, Self, context? : Context) -> Self
 pub fn BigFloat::ge(Self, Self) -> Bool
 pub fn BigFloat::gt(Self, Self) -> Bool
 pub fn BigFloat::hypot(Self, Self, context? : Context) -> Self
@@ -191,6 +204,8 @@ pub fn BigFloat::mul(Self, Self) -> Self
 pub fn BigFloat::nan() -> Self
 pub fn BigFloat::neg(Self) -> Self
 pub fn BigFloat::negative_infinity() -> Self
+pub fn BigFloat::next_down(Self, context? : Context) -> Self
+pub fn BigFloat::next_up(Self, context? : Context) -> Self
 pub fn BigFloat::not_equal(Self, Self) -> Bool
 pub fn BigFloat::nth_root(Self, Int32, context? : Context) -> Self
 pub fn BigFloat::of_bigint(@bigint.BigInt, context? : Context) -> Self
@@ -398,6 +413,7 @@ pub fn Fraction::add(Self, Self) -> Self
 pub fn Fraction::as_integer_ratio(Self) -> (@bigint.BigInt, @bigint.BigInt)
 pub fn Fraction::ceil_big(Self) -> @bigint.BigInt
 pub fn Fraction::compare(Self, Self) -> Int32
+pub fn Fraction::continued_fraction(Self) -> Array[@bigint.BigInt]
 pub fn Fraction::default() -> Self
 pub fn Fraction::denominator(Self) -> @bigint.BigInt
 pub fn Fraction::divide(Self, Self) -> Self raise Refused
@@ -417,6 +433,7 @@ pub fn Fraction::neg(Self) -> Self
 pub fn Fraction::new(@bigint.BigInt, @bigint.BigInt) -> Self raise Refused
 pub fn Fraction::not_equal(Self, Self) -> Bool
 pub fn Fraction::numerator(Self) -> @bigint.BigInt
+pub fn Fraction::of_continued_fraction(ArrayView[@bigint.BigInt]) -> Self raise Refused
 pub fn Fraction::of_float(Double) -> Self raise Refused
 pub fn Fraction::of_int(@bigint.BigInt) -> Self
 pub fn Fraction::output(Self, &Logger) -> Unit
@@ -424,6 +441,7 @@ pub fn Fraction::pow(Self, @bigint.BigInt) -> Self raise Refused
 pub fn Fraction::reciprocal(Self) -> Self raise Refused
 pub fn Fraction::round(Self, ndigits~ : Int32) -> Self
 pub fn Fraction::round_big(Self) -> @bigint.BigInt
+pub fn Fraction::simplest_in(Self, Self) -> Self raise Refused
 pub fn Fraction::sub(Self, Self) -> Self
 pub fn Fraction::to_double(Self) -> Double raise Refused
 pub fn Fraction::to_string(Self) -> String

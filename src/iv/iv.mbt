@@ -231,6 +231,31 @@ pub fn Iv::ln(self : Iv) -> Iv {
 }
 
 ///|
+/// Outward-rounded interval enclosure of `exp(x) - 1`.
+pub fn Iv::expm1(self : Iv) -> Iv {
+  if self.is_empty() {
+    return empty
+  }
+  {
+    lo: next_down(@moonnum.expm1_f64(self.lo)),
+    hi: next_up(@moonnum.expm1_f64(self.hi)),
+  }
+}
+
+///|
+/// Outward-rounded interval enclosure of `ln(1 + x)` over `x > -1`.
+pub fn Iv::log1p(self : Iv) -> Iv {
+  let valid = self.meet({ lo: next_up(-1.0), hi: 1.0 / 0.0, })
+  if valid.is_empty() {
+    return empty
+  }
+  {
+    lo: next_down(@moonnum.log1p_f64(valid.lo)),
+    hi: next_up(@moonnum.log1p_f64(valid.hi)),
+  }
+}
+
+///|
 pub fn Iv::sin(self : Iv) -> Iv {
   if self.is_empty() {
     return empty
