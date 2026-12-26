@@ -1,5 +1,4 @@
-// Sparse multivariate polynomials MPoly[T] over a commutative Ring, plus exact
-// variable elimination resultant via division-free Samuelson-Berkowitz determinant.
+// Sparse multivariate polynomials `MPoly[T]` over a commutative `Ring`.
 
 ///|
 /// Sparse monomial term `coeff * prod_i x_i^{exp[i]}` (`exp` omits trailing zeros).
@@ -48,12 +47,12 @@ fn cmp_exp(a : Array[Int32], b : Array[Int32]) -> Int32 {
 ///|
 fn add_exp(a : Array[Int32], b : Array[Int32]) -> Array[Int32] {
   let len = if a.length() > b.length() { a.length() } else { b.length() }
-  let out : Array[Int32] = Array::makei(len, fn(i) {
-    let av = if i < a.length() { a[i] } else { 0 }
-    let bv = if i < b.length() { b[i] } else { 0 }
-    av + bv
-  })
-  trim_exp(out)
+  trim_exp(
+    Array::makei(len, fn(i) {
+      (if i < a.length() { a[i] } else { 0 }) +
+      (if i < b.length() { b[i] } else { 0 })
+    }),
+  )
 }
 
 ///|
@@ -256,143 +255,6 @@ pub fn MPoly::partial_deriv(
     }
   }
   MPoly::from_terms(out)
-}
-
-///|
-fn[T : Ring + Eq] split_univar(
-  p : MPoly[T],
-  var_idx : Int32,
-) -> Array[MPoly[T]] {
-  let d = p.degree_in(var_idx)
-  if d < 0 {
-    return []
-  }
-  let buckets : Array[Array[MTerm[T]]] = Array::makei(d + 1, fn(_) { [] })
-  for t in p.terms {
-    let deg = if var_idx >= 0 && var_idx < t.exp.length() {
-      t.exp[var_idx]
-    } else {
-      0
-    }
-    let next_exp = t.exp.copy()
-    if var_idx >= 0 && var_idx < next_exp.length() {
-      next_exp[var_idx] = 0
-    }
-    buckets[deg].push({ exp: trim_exp(next_exp), coeff: t.coeff, })
-  }
-  Array::makei(d + 1, fn(i) { MPoly::from_terms(buckets[i]) })
-}
-
-///|
-/// Division-free Samuelson-Berkowitz determinant over any commutative [`Ring`].
-fn[T : Ring] berkowitz_det(mat : Array[Array[T]]) -> T {
-  let n = mat.length()
-  if n == 0 {
-    return Ring::one()
-  }
-  if n == 1 {
-    return mat[0][0]
-  }
-  // `charpoly` holds descending coefficients of det(λ I - submatrix[start..n]).
-  let mut charpoly : Array[T] = [Ring::one(), Ring::r_neg(mat[n - 1][n - 1])]
-  let mut start = n - 2
-  while start >= 0 {
-    let k = n - start // current submatrix dimension (>= 2)
-    let m = k - 1 // M size (>= 1)
-    let a = mat[start][start]
-    let q : Array[T] = Array::make(k + 1, Ring::zero())
-    q[0] = Ring::one()
-    q[1] = Ring::r_neg(a)
-    // v represents (M^p * C), initialized to C = mat[start+1..n, start].
-    let mut col_vec : Array[T] = Array::makei(m, fn(i) {
-      mat[start + 1 + i][start]
-    })
-    for step in 1..<k {
-      let mut dot : T = Ring::zero()
-      for j in 0..<m {
-        dot = Ring::r_add(
-          dot,
-          Ring::r_mul(mat[start][start + 1 + j], col_vec[j]),
-        )
-      }
-      q[step + 1] = Ring::r_neg(dot)
-      if step + 1 < k {
-        let next_vec : Array[T] = Array::make(m, Ring::zero())
-        for r in 0..<m {
-          let mut sum : T = Ring::zero()
-          for c in 0..<m {
-            sum = Ring::r_add(
-              sum,
-              Ring::r_mul(mat[start + 1 + r][start + 1 + c], col_vec[c]),
-            )
-          }
-          next_vec[r] = sum
-        }
-        col_vec = next_vec
-      }
-    }
-    // Toeplitz product w[i] = sum_{j=0..min(i, m)} q[i - j] * charpoly[j]
-    let next_poly : Array[T] = Array::make(k + 1, Ring::zero())
-    for i in 0..<=k {
-      let mut sum : T = Ring::zero()
-      let limit = if i < m { i } else { m }
-      for j in 0..<=limit {
-        sum = Ring::r_add(sum, Ring::r_mul(q[i - j], charpoly[j]))
-      }
-      next_poly[i] = sum
-    }
-    charpoly = next_poly
-    start -= 1
-  }
-  let c0 = charpoly[n]
-  if (n & 1) == 1 {
-    Ring::r_neg(c0)
-  } else {
-    c0
-  }
-}
-
-///|
-/// Exact multivariate resultant `Res_{x_{var_idx}}(f, g)` eliminating variable
-/// `var_idx` via the division-free Sylvester Samuelson-Berkowitz determinant.
-pub fn resultant_var(
-  f : MPoly[@moonnum.Fraction],
-  g : MPoly[@moonnum.Fraction],
-  var_idx : Int32,
-) -> MPoly[@moonnum.Fraction] {
-  if f.is_zero() || g.is_zero() {
-    return MPoly::zero()
-  }
-  let a = split_univar(f, var_idx)
-  let b = split_univar(g, var_idx)
-  let m = a.length() - 1
-  let n = b.length() - 1
-  if m == 0 && n == 0 {
-    return MPoly::const_of(@moonnum.Fraction::of_int(1N))
-  }
-  if m == 0 {
-    return pow_ring(a[0], n)
-  }
-  if n == 0 {
-    return pow_ring(b[0], m)
-  }
-  let dim = m + n
-  let sylvester : Array[Array[MPoly[@moonnum.Fraction]]] = Array::makei(dim, fn(
-    _,
-  ) {
-    Array::make(dim, MPoly::zero())
-  })
-  for r in 0..<n {
-    for j in 0..<=m {
-      sylvester[r][r + j] = a[m - j]
-    }
-  }
-  for r in 0..<m {
-    for j in 0..<=n {
-      sylvester[n + r][r + j] = b[n - j]
-    }
-  }
-  berkowitz_det(sylvester)
 }
 
 ///|

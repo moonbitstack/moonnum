@@ -3,10 +3,21 @@
 ///|
 /// Element of `Z / mZ` backed by unsigned 64-bit limbs with overflow-free
 /// modular addition and multiplication up to full `UInt64` range.
-#derive(Eq, Compare)
+#derive(Compare)
 pub struct Zp64 {
   val : UInt64
   modulus : UInt64
+}
+
+///|
+fn zp64_adopt(a : Zp64, b : Zp64) -> (Zp64, Zp64) {
+  if a.modulus == 0UL && b.modulus != 0UL {
+    ({ val: a.val % b.modulus, modulus: b.modulus, }, b)
+  } else if b.modulus == 0UL && a.modulus != 0UL {
+    (a, { val: b.val % a.modulus, modulus: a.modulus, })
+  } else {
+    (a, b)
+  }
 }
 
 ///|
@@ -142,6 +153,96 @@ pub fn Zp64::pow(self : Zp64, exp : UInt64) -> Zp64 {
     }
   }
   { val: res, modulus: self.modulus, }
+}
+
+///|
+pub impl Eq for Zp64 with fn equal(self, other) {
+  let (a, b) = zp64_adopt(self, other)
+  a.val == b.val && a.modulus == b.modulus
+}
+
+///|
+pub impl Semiring for Zp64 with fn zero() {
+  { val: 0UL, modulus: 0UL, }
+}
+
+///|
+pub impl Semiring for Zp64 with fn one() {
+  { val: 1UL, modulus: 0UL, }
+}
+
+///|
+pub impl Semiring for Zp64 with fn sr_add(self, other) {
+  let (a, b) = zp64_adopt(self, other)
+  if a.modulus == 0UL {
+    return { val: a.val + b.val, modulus: 0UL, }
+  }
+  a.add(b) catch {
+    _ => { val: 0UL, modulus: a.modulus, }
+  }
+}
+
+///|
+pub impl Semiring for Zp64 with fn sr_mul(self, other) {
+  let (a, b) = zp64_adopt(self, other)
+  if a.modulus == 0UL {
+    return { val: a.val * b.val, modulus: 0UL, }
+  }
+  a.mul(b) catch {
+    _ => { val: 0UL, modulus: a.modulus, }
+  }
+}
+
+///|
+pub impl Ring for Zp64 with fn zero() {
+  { val: 0UL, modulus: 0UL, }
+}
+
+///|
+pub impl Ring for Zp64 with fn one() {
+  { val: 1UL, modulus: 0UL, }
+}
+
+///|
+pub impl Ring for Zp64 with fn r_add(self, other) {
+  Semiring::sr_add(self, other)
+}
+
+///|
+pub impl Ring for Zp64 with fn r_sub(self, other) {
+  let (a, b) = zp64_adopt(self, other)
+  if a.modulus == 0UL {
+    return { val: a.val - b.val, modulus: 0UL, }
+  }
+  a.sub(b) catch {
+    _ => { val: 0UL, modulus: a.modulus, }
+  }
+}
+
+///|
+pub impl Ring for Zp64 with fn r_mul(self, other) {
+  Semiring::sr_mul(self, other)
+}
+
+///|
+pub impl Ring for Zp64 with fn r_neg(self) {
+  if self.modulus == 0UL {
+    { val: 0UL - self.val, modulus: 0UL, }
+  } else {
+    self.neg()
+  }
+}
+
+///|
+pub impl Field for Zp64 with fn f_div(self, other) {
+  let (a, b) = zp64_adopt(self, other)
+  if a.modulus == 0UL {
+    if b.val == 0UL {
+      raise @moonnum.Refused::ZeroDivision
+    }
+    return a
+  }
+  a.mul(b.inv())
 }
 
 ///|

@@ -10,6 +10,18 @@ pub let empty : Iv
 
 pub let entire : Iv
 
+pub fn rev_abs(Iv, Iv) -> Iv
+
+pub fn rev_add(Iv, Iv, Iv) -> (Iv, Iv)
+
+pub fn rev_exp(Iv, Iv) -> Iv
+
+pub fn rev_mul(Iv, Iv, Iv) -> (Iv, Iv)
+
+pub fn rev_sqr(Iv, Iv) -> Iv
+
+pub fn rev_sub(Iv, Iv, Iv) -> (Iv, Iv)
+
 // Errors
 
 // Types and methods
@@ -20,18 +32,53 @@ pub(all) struct Ball {
 }
 pub fn Ball::add(Self, Self, ctx? : @moonnum.Context) -> Self
 pub fn Ball::contains(Self, @moonnum.BigFloat) -> Bool
+pub fn Ball::cos(Self, ctx? : @moonnum.Context) -> Self
+pub fn Ball::div(Self, Self, ctx? : @moonnum.Context) -> Self
+pub fn Ball::exp(Self, ctx? : @moonnum.Context) -> Self
+pub fn Ball::ln(Self, ctx? : @moonnum.Context) -> Self
 pub fn Ball::mul(Self, Self, ctx? : @moonnum.Context) -> Self
+pub fn Ball::neg(Self) -> Self
 pub fn Ball::new(@moonnum.BigFloat, rad? : @moonnum.BigFloat) -> Self
+pub fn Ball::sin(Self, ctx? : @moonnum.Context) -> Self
+pub fn Ball::sqrt(Self, ctx? : @moonnum.Context) -> Self
+pub fn Ball::sub(Self, Self, ctx? : @moonnum.Context) -> Self
 
 #derive(Eq)
 pub(all) struct DecIv {
   iv : Iv
   deco : Deco
 }
+pub fn DecIv::abs(Self) -> Self
 pub fn DecIv::add(Self, Self) -> Self
+pub fn DecIv::contains(Self, Double) -> Bool
+pub fn DecIv::cos(Self) -> Self
 pub fn DecIv::div(Self, Self) -> Self
+pub fn DecIv::exp(Self) -> Self
+pub fn DecIv::expm1(Self) -> Self
+pub fn DecIv::hull(Self, Self) -> Self
+pub fn DecIv::is_empty(Self) -> Bool
+pub fn DecIv::ln(Self) -> Self
+pub fn DecIv::log1p(Self) -> Self
+pub fn DecIv::meet(Self, Self) -> Self
+pub fn DecIv::mul(Self, Self) -> Self
+pub fn DecIv::neg(Self) -> Self
 pub fn DecIv::new(Iv, deco? : Deco) -> Self
+pub fn DecIv::point(Double) -> Self
+pub fn DecIv::rev_abs(Self, Self) -> Self
+pub fn DecIv::rev_add(Self, Self, Self) -> (Self, Self)
+pub fn DecIv::rev_exp(Self, Self) -> Self
+pub fn DecIv::rev_mul(Self, Self, Self) -> (Self, Self)
+pub fn DecIv::rev_sqr(Self, Self) -> Self
+pub fn DecIv::rev_sub(Self, Self, Self) -> (Self, Self)
+pub fn DecIv::sin(Self) -> Self
+pub fn DecIv::sqr(Self) -> Self
 pub fn DecIv::sqrt(Self) -> Self
+pub fn DecIv::sub(Self, Self) -> Self
+pub impl Add for DecIv
+pub impl Div for DecIv
+pub impl Mul for DecIv
+pub impl Neg for DecIv
+pub impl Sub for DecIv
 
 #derive(Compare, Eq)
 pub(all) enum Deco {
@@ -66,6 +113,7 @@ pub fn Iv::new(Double, Double) -> Self
 pub fn Iv::point(Double) -> Self
 pub fn Iv::rad(Self) -> Double
 pub fn Iv::sin(Self) -> Self
+pub fn Iv::sqr(Self) -> Self
 pub fn Iv::sqrt(Self) -> Self
 pub fn Iv::sub(Self, Self) -> Self
 pub fn Iv::wid(Self) -> Double

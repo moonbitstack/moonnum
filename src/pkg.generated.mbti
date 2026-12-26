@@ -4,6 +4,8 @@ package "moonbitstack/moonnum"
 import {
   "moonbitlang/core/bigint",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonknob",
 }
 
 // Values
@@ -20,6 +22,8 @@ pub fn ceil_big(Double) -> @bigint.BigInt raise Refused
 pub fn comb(@bigint.BigInt, @bigint.BigInt) -> @bigint.BigInt raise Refused
 
 pub let context_default : Context
+
+pub fn crt(ArrayView[@bigint.BigInt], ArrayView[@bigint.BigInt]) -> (@bigint.BigInt, @bigint.BigInt) raise Refused
 
 pub fn divmod(@bigint.BigInt, @bigint.BigInt) -> (@bigint.BigInt, @bigint.BigInt) raise Refused
 
@@ -39,9 +43,15 @@ pub fn floordiv(@bigint.BigInt, @bigint.BigInt) -> @bigint.BigInt raise Refused
 
 pub fn format(Number, StringView) -> String raise Refused
 
+pub fn format_bigfloat(BigFloat, StringView) -> String raise Refused
+
+pub fn format_decimal_parts(Bool, @bigint.BigInt, Int32, Kind, StringView) -> String raise Refused
+
 pub fn format_float(Double, StringView) -> String raise Refused
 
 pub fn format_int(@bigint.BigInt, StringView) -> String raise Refused
+
+pub fn frexp_f64(Double) -> (Double, Int32)
 
 pub fn gcd(@bigint.BigInt, @bigint.BigInt) -> @bigint.BigInt
 
@@ -61,9 +71,15 @@ pub fn isqrt_rem(@bigint.BigInt) -> (@bigint.BigInt, @bigint.BigInt) raise Refus
 
 pub fn lcm(@bigint.BigInt, @bigint.BigInt) -> @bigint.BigInt
 
+pub fn ldexp_f64(Double, Int32) -> Double
+
 pub fn log1p_f64(Double) -> Double
 
+pub fn next_down_f64(Double) -> Double
+
 pub fn next_prime(@bigint.BigInt) -> @bigint.BigInt
+
+pub fn next_up_f64(Double) -> Double
 
 pub fn of_bytes(BytesView, big? : Bool, signed? : Bool) -> @bigint.BigInt
 
@@ -98,6 +114,8 @@ pub fn to_bytes(@bigint.BigInt, length~ : Int32, big? : Bool, signed? : Bool) ->
 pub fn to_radix(@bigint.BigInt, radix? : Int32) -> String raise Refused
 
 pub fn trunc_big(Double) -> @bigint.BigInt raise Refused
+
+pub fn ulp_f64(Double) -> Double
 
 // Errors
 pub(all) suberror Refused {
@@ -183,6 +201,8 @@ pub fn BigFloat::equal(Self, Self) -> Bool
 pub fn BigFloat::exp(Self, context? : Context) -> Self
 pub fn BigFloat::expm1(Self, context? : Context) -> Self
 pub fn BigFloat::fma(Self, Self, Self, context? : Context) -> Self
+pub fn BigFloat::format(Self, StringView) -> String raise Refused
+pub fn BigFloat::from_parts(@bigint.BigInt, Int32, context? : Context) -> Self
 pub fn BigFloat::ge(Self, Self) -> Bool
 pub fn BigFloat::gt(Self, Self) -> Bool
 pub fn BigFloat::hypot(Self, Self, context? : Context) -> Self
@@ -192,6 +212,7 @@ pub fn BigFloat::is_infinite(Self) -> Bool
 pub fn BigFloat::is_nan(Self) -> Bool
 pub fn BigFloat::is_zero(Self) -> Bool
 pub fn BigFloat::kind(Self) -> Kind
+pub fn BigFloat::ldexp(Self, Int32) -> Self
 pub fn BigFloat::le(Self, Self) -> Bool
 pub fn BigFloat::ln(Self, context? : Context) -> Self
 pub fn BigFloat::ln10(context? : Context) -> Self
@@ -250,24 +271,46 @@ pub(all) struct Complex {
   im : Double
 }
 pub fn Complex::abs(Self) -> Double
+pub fn Complex::acos(Self) -> Self
+pub fn Complex::acosh(Self) -> Self
 pub fn Complex::add(Self, Self) -> Self
+pub fn Complex::asin(Self) -> Self
+pub fn Complex::asinh(Self) -> Self
+pub fn Complex::atan(Self) -> Self
+pub fn Complex::atanh(Self) -> Self
 pub fn Complex::conjugate(Self) -> Self
+pub fn Complex::cos(Self) -> Self
+pub fn Complex::cosh(Self) -> Self
 pub fn Complex::default() -> Self
 pub fn Complex::divide(Self, Self) -> Self raise Refused
 pub fn Complex::equal(Self, Self) -> Bool
+pub fn Complex::exp(Self) -> Self
 pub fn Complex::format(Self, StringView) -> String raise Refused
+pub fn Complex::hash(Self) -> Int32
+pub fn Complex::hash_combine(Self, Hasher) -> Unit
 pub fn Complex::j() -> Self
+pub fn Complex::ln(Self) -> Self
+pub fn Complex::log10(Self) -> Self
 pub fn Complex::mul(Self, Self) -> Self
 pub fn Complex::neg(Self) -> Self
 pub fn Complex::new(Double, Double) -> Self
 pub fn Complex::not_equal(Self, Self) -> Bool
 pub fn Complex::output(Self, &Logger) -> Unit
+pub fn Complex::phase(Self) -> Double
+pub fn Complex::polar(Self) -> (Double, Double)
 pub fn Complex::pow(Self, Self) -> Self raise Refused
+pub fn Complex::rect(Double, Double) -> Self
+pub fn Complex::sin(Self) -> Self
+pub fn Complex::sinh(Self) -> Self
+pub fn Complex::sqrt(Self) -> Self
 pub fn Complex::sub(Self, Self) -> Self
+pub fn Complex::tan(Self) -> Self
+pub fn Complex::tanh(Self) -> Self
 pub fn Complex::to_string(Self) -> String
 pub impl Add for Complex
 pub impl Default for Complex
 pub impl Eq for Complex
+pub impl Hash for Complex
 pub impl Mul for Complex
 pub impl Neg for Complex
 pub impl Show for Complex
@@ -304,6 +347,7 @@ pub impl Neg for Complex32
 pub impl Show for Complex32
 pub impl Sub for Complex32
 
+#derive(Eq)
 pub struct Context {
   precision : Int32
   rounding : Rounding
@@ -313,9 +357,13 @@ pub fn Context::add_complex(Self, BigComplex, BigComplex) -> BigComplex
 pub fn Context::div(Self, BigFloat, BigFloat) -> BigFloat
 pub fn Context::divide(Self, BigFloat, BigFloat) -> BigFloat raise Refused
 pub fn Context::divide_complex(Self, BigComplex, BigComplex) -> BigComplex raise Refused
+pub fn Context::equal(Self, Self) -> Bool
 pub fn Context::mul(Self, BigFloat, BigFloat) -> BigFloat
 pub fn Context::mul_complex(Self, BigComplex, BigComplex) -> BigComplex
 pub fn Context::new(Int32, rounding? : Rounding) -> Self
+pub fn Context::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn Context::resolve(context? : Self, precision? : Int32, rounding? : Rounding, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 pub fn Context::sub(Self, BigFloat, BigFloat) -> BigFloat
 pub fn Context::sub_complex(Self, BigComplex, BigComplex) -> BigComplex
 
@@ -421,8 +469,11 @@ pub fn Fraction::equal(Self, Self) -> Bool
 pub fn Fraction::floor_big(Self) -> @bigint.BigInt
 pub fn Fraction::floor_divide_big(Self, Self) -> @bigint.BigInt raise Refused
 pub fn Fraction::format(Self, StringView) -> String raise Refused
+pub fn Fraction::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Fraction::ge(Self, Self) -> Bool
 pub fn Fraction::gt(Self, Self) -> Bool
+pub fn Fraction::hash(Self) -> Int32
+pub fn Fraction::hash_combine(Self, Hasher) -> Unit
 pub fn Fraction::is_integer(Self) -> Bool
 pub fn Fraction::le(Self, Self) -> Bool
 pub fn Fraction::limit_denominator(Self, max~ : @bigint.BigInt) -> Self raise Refused
@@ -444,16 +495,20 @@ pub fn Fraction::round_big(Self) -> @bigint.BigInt
 pub fn Fraction::simplest_in(Self, Self) -> Self raise Refused
 pub fn Fraction::sub(Self, Self) -> Self
 pub fn Fraction::to_double(Self) -> Double raise Refused
+pub fn Fraction::to_json(Self) -> @json.Json
 pub fn Fraction::to_string(Self) -> String
 pub fn Fraction::trunc_big(Self) -> @bigint.BigInt
 pub impl Add for Fraction
 pub impl Compare for Fraction
 pub impl Default for Fraction
 pub impl Eq for Fraction
+pub impl Hash for Fraction
 pub impl Mul for Fraction
 pub impl Neg for Fraction
 pub impl Show for Fraction
 pub impl Sub for Fraction
+pub impl @json.FromJson for Fraction
+pub impl @json.ToJson for Fraction
 
 #derive(Eq)
 pub(all) enum Kind {
@@ -478,6 +533,8 @@ pub fn Number::equal(Self, Self) -> Bool
 pub fn Number::equal_numeric(Self, Self) -> Bool
 pub fn Number::floor_mod(Self, Self) -> Self raise Refused
 pub fn Number::floordiv(Self, Self) -> Self raise Refused
+pub fn Number::hash(Self) -> Int32
+pub fn Number::hash_combine(Self, Hasher) -> Unit
 pub fn Number::mul(Self, Self) -> Self
 pub fn Number::neg(Self) -> Self
 pub fn Number::not_equal(Self, Self) -> Bool
@@ -488,6 +545,7 @@ pub fn Number::to_double(Self) -> Double raise Refused
 pub fn Number::to_string(Self) -> String
 pub impl Add for Number
 pub impl Eq for Number
+pub impl Hash for Number
 pub impl Mul for Number
 pub impl Neg for Number
 pub impl Show for Number
@@ -500,6 +558,9 @@ pub(all) enum Rounding {
   Ceiling
   Down
   Up
+  TiesToAway
+  TiesToZero
+  Round05Up
 }
 pub fn Rounding::equal(Self, Self) -> Bool
 pub fn Rounding::not_equal(Self, Self) -> Bool

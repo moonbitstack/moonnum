@@ -219,26 +219,31 @@ pub impl Show for DD128 with fn output(self, logger) {
 }
 
 ///|
+/// Accurate double-double addition (`sloppy` / Priest-style normalized IEEE dd add).
 pub impl Add for DD128 with fn add(self, other) {
   self.add(other)
 }
 
 ///|
+/// Accurate double-double subtraction `self - other`.
 pub impl Sub for DD128 with fn sub(self, other) {
   self.sub(other)
 }
 
 ///|
+/// Accurate double-double multiplication `self * other`.
 pub impl Mul for DD128 with fn mul(self, other) {
   self.mul(other)
 }
 
 ///|
+/// Double-double division `self / other` (IEEE semantics on zero divisor).
 pub impl Div for DD128 with fn div(self, other) {
   self.div(other)
 }
 
 ///|
+/// Unary negation `-self`.
 pub impl Neg for DD128 with fn neg(self) {
   self.neg()
 }

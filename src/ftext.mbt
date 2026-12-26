@@ -260,3 +260,91 @@ pub fn float_hex(d : Double) -> String {
   let magnitude = if exp < 0 { -exp } else { exp }
   sign + lead + hex13(frac) + "p" + sign_text + magnitude.to_string()
 }
+
+///|
+/// Format a complex number: the real part with the specifier's sign, the
+/// imaginary part forced positive, then `j`, in parentheses unless the real
+/// part is a positive zero.
+pub fn Complex::format(
+  self : Complex,
+  spec_text : StringView,
+) -> String raise Refused {
+  let spec = parse_spec(spec_text)
+  if spec.zero {
+    malformed(spec.ty_at, "zero padding is not allowed for complex numbers")
+  }
+  if spec.align == '=' {
+    malformed(spec.ty_at, "'=' alignment is not allowed for complex numbers")
+  }
+  let mut ty = spec.ty
+  let mut skip_real = false
+  let mut parens = false
+  if ty == '\u{0}' {
+    ty = 'r'
+    skip_real = self.re == 0.0 && sign_of(self.re) > 0.0
+    parens = !skip_real
+  }
+  let mut precision = spec.precision
+  if ty == 'r' && precision >= 0 {
+    ty = 'g'
+  }
+  if ty == 'n' {
+    ty = 'g'
+  }
+  if ty != 'r' {
+    match ty {
+      'e' | 'E' | 'f' | 'F' | 'g' | 'G' => ()
+      _ => malformed(spec.ty_at, "unknown format code for a complex number")
+    }
+  }
+  if precision < 0 {
+    precision = if ty == 'r' { 0 } else { 6 }
+  }
+  let mut re_text = if skip_real && !parens {
+    ""
+  } else {
+    float_component(
+      self.re,
+      ty,
+      precision,
+      spec.alt,
+      spec.neg0,
+      spec.sign == '+',
+    )
+  }
+  if re_text.length() > 0 &&
+    spec.sign == ' ' &&
+    re_text.get_char(0) != Some('-') &&
+    re_text.get_char(0) != Some('+') {
+    re_text = " " + re_text
+  }
+  let mut im_text = float_component(
+    self.im,
+    ty,
+    precision,
+    spec.alt,
+    spec.neg0,
+    if skip_real {
+      spec.sign == '+'
+    } else {
+      true
+    },
+  )
+  if skip_real &&
+    spec.sign == ' ' &&
+    im_text.get_char(0) != Some('-') &&
+    im_text.get_char(0) != Some('+') {
+    im_text = " " + im_text
+  }
+  let base = if skip_real { "" } else { re_text }
+  let text = if parens {
+    "(" + base + im_text + "j)"
+  } else {
+    base + im_text + "j"
+  }
+  if spec.width > text.length() {
+    layout_text(text, spec)
+  } else {
+    text
+  }
+}

@@ -111,21 +111,25 @@ pub impl Show for Complex32 with fn to_string(self) {
 }
 
 ///|
+/// Complex addition `self + other`.
 pub impl Add for Complex32 with fn add(self, other) {
   self.add(other)
 }
 
 ///|
+/// Complex subtraction `self - other`.
 pub impl Sub for Complex32 with fn sub(self, other) {
   self.sub(other)
 }
 
 ///|
+/// Complex multiplication `self * other`.
 pub impl Mul for Complex32 with fn mul(self, other) {
   self.mul(other)
 }
 
 ///|
+/// Unary negation `-self`.
 pub impl Neg for Complex32 with fn neg(self) {
   self.neg()
 }

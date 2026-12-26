@@ -1,4 +1,4 @@
-// Compact and extended IEEE / ML floating-point formats with explicit flags.
+// Compact IEEE & ML floating-point formats (`F16`, `Bf16`, `F8E4M3`, `F8E5M2`) with explicit flags.
 
 ///|
 /// IEEE 754 binary16 half-precision float.
@@ -107,6 +107,24 @@ pub fn F16::of_f64_out(x : Double) -> @flag.Out[F16] {
 ///|
 pub fn F16::of_f64(x : Double) -> F16 {
   F16::of_f64_out(x).val
+}
+
+///|
+/// Convert a 32-bit `Float` to IEEE binary16 with explicit status flags.
+pub fn F16::of_f32_out(x : Float) -> @flag.Out[F16] {
+  F16::of_f64_out(x.to_double())
+}
+
+///|
+/// Convert a 32-bit `Float` to IEEE binary16, discarding flags.
+pub fn F16::of_f32(x : Float) -> F16 {
+  F16::of_f64_out(x.to_double()).val
+}
+
+///|
+/// Widen this IEEE binary16 value to a 32-bit `Float`.
+pub fn F16::to_f32(self : F16) -> Float {
+  Float::from_double(self.to_f64())
 }
 
 ///|
@@ -253,7 +271,11 @@ pub fn F8E4M3::of_f64(x : Double) -> F8E4M3 {
   if x.is_nan() {
     return F8E4M3::from_bits(0x7FU)
   }
-  let sign = if x < 0.0 { 0x80U } else { 0U }
+  let sign = if x < 0.0 || (x == 0.0 && x.reinterpret_as_uint64() >> 63 == 1UL) {
+    0x80U
+  } else {
+    0U
+  }
   let ax = x.abs()
   if ax > 448.0 || x.is_inf() {
     return F8E4M3::from_bits(sign | 0x7EU)
@@ -263,12 +285,24 @@ pub fn F8E4M3::of_f64(x : Double) -> F8E4M3 {
   for code = 0; code < 127; code = code + 1 {
     let cand = F8E4M3::from_bits(sign | code.reinterpret_as_uint())
     let err = (cand.to_f64().abs() - ax).abs()
-    if err < best_err {
+    if err < best_err || (err == best_err && (code & 1) == 0) {
       best_err = err
       best_bits = cand.bits
     }
   }
   F8E4M3::from_bits(best_bits)
+}
+
+///|
+/// Convert a 32-bit `Float` to OCP FP8 E4M3.
+pub fn F8E4M3::of_f32(x : Float) -> F8E4M3 {
+  F8E4M3::of_f64(x.to_double())
+}
+
+///|
+/// Widen this OCP FP8 E4M3 value to a 32-bit `Float`.
+pub fn F8E4M3::to_f32(self : F8E4M3) -> Float {
+  Float::from_double(self.to_f64())
 }
 
 ///|
@@ -311,104 +345,13 @@ pub fn F8E5M2::of_f64(x : Double) -> F8E5M2 {
 }
 
 ///|
-/// IEEE 754 binary128 quad-precision float backed by `BigFloat` (113-bit
-/// precision).
-#derive(Eq)
-pub struct F128 {
-  inner : @moonnum.BigFloat
+/// Convert a 32-bit `Float` to OCP FP8 E5M2.
+pub fn F8E5M2::of_f32(x : Float) -> F8E5M2 {
+  F8E5M2::of_f64(x.to_double())
 }
 
 ///|
-let ctx_128 : @moonnum.Context = @moonnum.Context::new(113)
-
-///|
-pub fn F128::of_f64(x : Double) -> F128 {
-  { inner: @moonnum.BigFloat::of_double(x), }
-}
-
-///|
-pub fn F128::to_f64(self : F128) -> Double {
-  self.inner.to_double()
-}
-
-///|
-pub fn F128::of_bigint(x : @bigint.BigInt) -> F128 {
-  { inner: @moonnum.BigFloat::of_bigint(x, context=ctx_128), }
-}
-
-///|
-pub fn F128::parse(s : StringView) -> F128 raise @moonnum.Refused {
-  { inner: @moonnum.BigFloat::parse(s, context=ctx_128), }
-}
-
-///|
-pub fn F128::to_string(self : F128) -> String {
-  self.inner.to_significant(34)
-}
-
-///|
-pub fn F128::add(self : F128, other : F128) -> F128 {
-  { inner: ctx_128.add(self.inner, other.inner), }
-}
-
-///|
-pub fn F128::sub(self : F128, other : F128) -> F128 {
-  { inner: ctx_128.sub(self.inner, other.inner), }
-}
-
-///|
-pub fn F128::mul(self : F128, other : F128) -> F128 {
-  { inner: ctx_128.mul(self.inner, other.inner), }
-}
-
-///|
-pub fn F128::div_out(self : F128, other : F128) -> @flag.Out[F128] {
-  if other.inner.is_zero() {
-    if self.inner.is_zero() {
-      return @flag.Out::with_flags(
-        { inner: @moonnum.BigFloat::nan(), },
-        @flag.invalid,
-      )
-    }
-    return @flag.Out::with_flags(
-      { inner: @moonnum.BigFloat::infinity(), },
-      @flag.div_zero,
-    )
-  }
-  @flag.Out::exact({ inner: ctx_128.div(self.inner, other.inner), })
-}
-
-///|
-pub fn F128::div(self : F128, other : F128) -> F128 {
-  self.div_out(other).val
-}
-
-///|
-pub fn F128::sqrt(self : F128) -> F128 {
-  { inner: self.inner.sqrt(context=ctx_128), }
-}
-
-///|
-pub impl Add for F128 with fn add(self, other) {
-  self.add(other)
-}
-
-///|
-pub impl Sub for F128 with fn sub(self, other) {
-  self.sub(other)
-}
-
-///|
-pub impl Mul for F128 with fn mul(self, other) {
-  self.mul(other)
-}
-
-///|
-pub impl Div for F128 with fn div(self, other) {
-  self.div(other)
-}
-
-///|
-pub impl Show for F128 with fn output(self, logger) {
-  logger.write_string(self.to_string())
+/// Widen this OCP FP8 E5M2 value to a 32-bit `Float`.
+pub fn F8E5M2::to_f32(self : F8E5M2) -> Float {
+  Float::from_double(self.to_f64())
 }

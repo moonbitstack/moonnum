@@ -7,13 +7,35 @@ import {
 }
 
 // Values
+pub fn[T : Field + Eq] berlekamp_massey(ArrayView[T]) -> Array[T] raise @moonnum.Refused
+
+pub fn gf2k_default_poly(Int32) -> UInt64 raise @moonnum.Refused
+
 pub fn hnf(Array[Array[@bigint.BigInt]]) -> (Array[Array[@bigint.BigInt]], Array[Array[@bigint.BigInt]]) raise @moonnum.Refused
 
 pub fn isolate_real_roots(Poly[@moonnum.Fraction]) -> Array[AlgReal] raise @moonnum.Refused
 
+pub fn lll_reduce(Array[Array[@bigint.BigInt]], delta? : @moonnum.Fraction) -> Array[Array[@bigint.BigInt]] raise @moonnum.Refused
+
+pub fn ntt_convolve(ArrayView[UInt64], ArrayView[UInt64], modulus? : UInt64) -> Array[UInt64] raise @moonnum.Refused
+
+pub let ntt_prime_998244353 : UInt64
+
+pub let ntt_prime_babybear : UInt64
+
+pub let ntt_prime_goldilocks : UInt64
+
+pub fn primitive_root(UInt64) -> UInt64 raise @moonnum.Refused
+
 pub fn resultant_var(MPoly[@moonnum.Fraction], MPoly[@moonnum.Fraction], Int32) -> MPoly[@moonnum.Fraction]
 
+pub fn snf(Array[Array[@bigint.BigInt]]) -> (Array[Array[@bigint.BigInt]], Array[Array[@bigint.BigInt]], Array[Array[@bigint.BigInt]]) raise @moonnum.Refused
+
+pub fn solve_diophantine(Array[Array[@bigint.BigInt]], Array[@bigint.BigInt]) -> (Array[@bigint.BigInt], Array[Array[@bigint.BigInt]])? raise @moonnum.Refused
+
 pub fn sturm_count(Poly[@moonnum.Fraction], @moonnum.Fraction, @moonnum.Fraction) -> Int32 raise @moonnum.Refused
+
+pub fn vca_isolate_positive(Poly[@moonnum.Fraction]) -> Array[AlgReal] raise @moonnum.Refused
 
 // Errors
 
@@ -23,23 +45,38 @@ pub struct AlgReal {
   lo : @moonnum.Fraction
   hi : @moonnum.Fraction
 }
+pub fn AlgReal::add(Self, Self) -> Self
 pub fn AlgReal::bounds(Self) -> (@moonnum.Fraction, @moonnum.Fraction)
 pub fn AlgReal::compare(Self, Self) -> Int32
+pub fn AlgReal::divide(Self, Self) -> Self raise @moonnum.Refused
 pub fn AlgReal::equal(Self, Self) -> Bool
 pub fn AlgReal::ge(Self, Self) -> Bool
 pub fn AlgReal::gt(Self, Self) -> Bool
+pub fn AlgReal::inv(Self) -> Self raise @moonnum.Refused
 pub fn AlgReal::is_exact(Self) -> Bool
 pub fn AlgReal::le(Self, Self) -> Bool
 pub fn AlgReal::lt(Self, Self) -> Bool
+pub fn AlgReal::mul(Self, Self) -> Self
+pub fn AlgReal::neg(Self) -> Self
 pub fn AlgReal::not_equal(Self, Self) -> Bool
+pub fn AlgReal::nth_root(Self, Int32) -> Self raise @moonnum.Refused
 pub fn AlgReal::of_fraction(@moonnum.Fraction) -> Self
 pub fn AlgReal::output(Self, &Logger) -> Unit
 pub fn AlgReal::refine(Self, @moonnum.Fraction) -> Self raise @moonnum.Refused
+pub fn AlgReal::sub(Self, Self) -> Self
 pub fn AlgReal::to_double(Self) -> Double raise @moonnum.Refused
 pub fn AlgReal::to_string(Self) -> String
+pub impl Add for AlgReal
 pub impl Compare for AlgReal
 pub impl Eq for AlgReal
+pub impl Mul for AlgReal
+pub impl Neg for AlgReal
 pub impl Show for AlgReal
+pub impl Sub for AlgReal
+pub impl Field for AlgReal
+pub impl OrderedField for AlgReal
+pub impl Ring for AlgReal
+pub impl Semiring for AlgReal
 
 #derive(Eq)
 pub(all) struct Gauss {
@@ -62,6 +99,59 @@ pub impl Sub for Gauss
 pub impl EuclideanDomain for Gauss
 pub impl Ring for Gauss
 pub impl Semiring for Gauss
+
+pub struct Gf2k {
+  val_hi : UInt64
+  val_lo : UInt64
+  poly_hi : UInt64
+  poly_lo : UInt64
+  deg : Int32
+}
+pub fn Gf2k::add(Self, Self) -> Self
+pub fn Gf2k::div(Self, Self) -> Self raise @moonnum.Refused
+pub fn Gf2k::frobenius(Self, k? : Int32) -> Self
+pub fn Gf2k::gf256(Int32, poly? : Int32) -> Self
+pub fn Gf2k::gf2_128(UInt64, UInt64) -> Self
+pub fn Gf2k::gf2_64(UInt64) -> Self
+pub fn Gf2k::inv(Self) -> Self raise @moonnum.Refused
+pub fn Gf2k::is_zero(Self) -> Bool
+pub fn Gf2k::minimal_poly(Self) -> Array[Int32]
+pub fn Gf2k::mul(Self, Self) -> Self
+pub fn Gf2k::neg(Self) -> Self
+pub fn Gf2k::new(UInt64, deg? : Int32, val_hi? : UInt64, poly_lo? : UInt64, poly_hi? : UInt64) -> Self raise @moonnum.Refused
+pub fn Gf2k::pow_bigint(Self, @bigint.BigInt) -> Self
+pub fn Gf2k::sub(Self, Self) -> Self
+pub impl Add for Gf2k
+pub impl Eq for Gf2k
+pub impl Mul for Gf2k
+pub impl Neg for Gf2k
+pub impl Show for Gf2k
+pub impl Sub for Gf2k
+pub impl Field for Gf2k
+pub impl Ring for Gf2k
+pub impl Semiring for Gf2k
+
+pub struct Gfpk {
+  coeffs : Array[UInt64]
+  mod_poly : Array[UInt64]
+  p : UInt64
+}
+pub fn Gfpk::add(Self, Self) -> Self
+pub fn Gfpk::div(Self, Self) -> Self raise @moonnum.Refused
+pub fn Gfpk::inv(Self) -> Self raise @moonnum.Refused
+pub fn Gfpk::mul(Self, Self) -> Self
+pub fn Gfpk::neg(Self) -> Self
+pub fn Gfpk::new(Array[UInt64], p~ : UInt64, mod_poly~ : Array[UInt64]) -> Self raise @moonnum.Refused
+pub fn Gfpk::pow_bigint(Self, @bigint.BigInt) -> Self
+pub fn Gfpk::sub(Self, Self) -> Self
+pub impl Add for Gfpk
+pub impl Eq for Gfpk
+pub impl Mul for Gfpk
+pub impl Neg for Gfpk
+pub impl Sub for Gfpk
+pub impl Field for Gfpk
+pub impl Ring for Gfpk
+pub impl Semiring for Gfpk
 
 #derive(Eq)
 pub struct MPoly[T] {
@@ -108,6 +198,41 @@ pub fn Mod::pow(Self, @bigint.BigInt) -> Self raise @moonnum.Refused
 pub fn Mod::sub(Self, Self) -> Self raise @moonnum.Refused
 
 #derive(Eq)
+pub struct Mont64 {
+  modulus : UInt64
+  n_inv : UInt64
+  r2 : UInt64
+  one_mont : UInt64
+}
+pub fn Mont64::add(Self, UInt64, UInt64) -> UInt64
+pub fn Mont64::batch_inv(Self, ArrayView[UInt64]) -> Array[UInt64] raise @moonnum.Refused
+pub fn Mont64::from_mont(Self, UInt64) -> UInt64
+pub fn Mont64::inv(Self, UInt64) -> UInt64 raise @moonnum.Refused
+pub fn Mont64::mul(Self, UInt64, UInt64) -> UInt64
+pub fn Mont64::new(UInt64) -> Self raise @moonnum.Refused
+pub fn Mont64::pow(Self, UInt64, UInt64) -> UInt64
+pub fn Mont64::redc(Self, UInt64, UInt64) -> UInt64
+pub fn Mont64::sub(Self, UInt64, UInt64) -> UInt64
+pub fn Mont64::to_mont(Self, UInt64) -> UInt64
+
+#derive(Eq)
+pub struct MontBig {
+  modulus : @bigint.BigInt
+  bits : Int32
+  mask : @bigint.BigInt
+  n_inv : @bigint.BigInt
+  r2 : @bigint.BigInt
+  one_mont : @bigint.BigInt
+}
+pub fn MontBig::batch_inv(Self, ArrayView[@bigint.BigInt]) -> Array[@bigint.BigInt] raise @moonnum.Refused
+pub fn MontBig::from_mont(Self, @bigint.BigInt) -> @bigint.BigInt
+pub fn MontBig::mul(Self, @bigint.BigInt, @bigint.BigInt) -> @bigint.BigInt
+pub fn MontBig::new(@bigint.BigInt) -> Self raise @moonnum.Refused
+pub fn MontBig::pow(Self, @bigint.BigInt, @bigint.BigInt) -> @bigint.BigInt
+pub fn MontBig::redc(Self, @bigint.BigInt) -> @bigint.BigInt
+pub fn MontBig::to_mont(Self, @bigint.BigInt) -> @bigint.BigInt
+
+#derive(Eq)
 pub struct Poly[T] {
   coeffs : Array[T]
 }
@@ -119,6 +244,7 @@ pub fn[T : Ring] Poly::eval(Self[T], T) -> T
 pub fn[T : Field + Eq] Poly::gcd(Self[T], Self[T]) -> Self[T] raise @moonnum.Refused
 pub fn[T : Field + Eq] Poly::monic(Self[T]) -> Self[T] raise @moonnum.Refused
 pub fn[T : Ring + Eq] Poly::mul(Self[T], Self[T]) -> Self[T]
+pub fn Poly::mul_ntt(Self[Zp64], Self[Zp64]) -> Self[Zp64] raise @moonnum.Refused
 pub fn[T : Ring + Eq] Poly::new(Array[T]) -> Self[T]
 pub fn[T : Field + Eq] Poly::resultant(Self[T], Self[T]) -> T raise @moonnum.Refused
 pub fn Poly::square_free(Self[@moonnum.Fraction]) -> Array[(Self[@moonnum.Fraction], Int32)] raise @moonnum.Refused
@@ -128,7 +254,7 @@ pub impl[T : Field + Eq] EuclideanDomain for Poly[T]
 pub impl[T : Ring + Eq] Ring for Poly[T]
 pub impl[T : Ring + Eq] Semiring for Poly[T]
 
-#derive(Compare, Eq)
+#derive(Compare)
 pub struct Zp64 {
   val : UInt64
   modulus : UInt64
@@ -151,7 +277,11 @@ pub fn Zp64::pow(Self, UInt64) -> Self
 pub fn Zp64::sub(Self, Self) -> Self raise @moonnum.Refused
 pub fn Zp64::to_string(Self) -> String
 pub fn Zp64::val(Self) -> UInt64
+pub impl Eq for Zp64
 pub impl Show for Zp64
+pub impl Field for Zp64
+pub impl Ring for Zp64
+pub impl Semiring for Zp64
 
 // Type aliases
 

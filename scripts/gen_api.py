@@ -28,17 +28,22 @@ OUT = ROOT / "docs" / "api.html"
 # rendered once, in the first group that claims it.
 GROUPS = [
     ("Integers", "Arbitrary-precision integers: core's `BigInt`, plus the "
-                 "operations and spellings a numeric program needs.", [
+                 "operations and spellings a numeric program needs.\n\n"
+                 "Includes Binary GCD, Baillie-PSW primality, Chinese Remainder Theorem, roots, combinatorics, and bytes.", [
         "parse_int", "floordiv", "floor_mod", "divmod", "power", "gcd", "lcm",
-        "isqrt", "factorial", "comb", "perm", "bit_length", "to_bytes",
-        "of_bytes",
+        "gcd_ext", "crt", "isqrt", "isqrt_rem", "iroot", "ilog", "is_prime",
+        "next_prime", "factorial", "comb", "perm", "bit_length", "bit_count",
+        "to_radix", "to_bytes", "of_bytes",
     ]),
-    ("Floats", "Reading, writing and rounding IEEE-754 doubles.", [
+    ("Floats", "Reading, writing and rounding IEEE-754 doubles.\n\n"
+               "Also covers IEEE stepping (`next_up_f64`/`ulp_f64`/`frexp_f64`/`ldexp_f64`).", [
         "parse_float", "repr_float", "float_hex", "float_of_hex", "round_float",
         "round_big", "floor_big", "ceil_big", "trunc_big", "as_integer_ratio",
-        "as_ratio",
+        "as_ratio", "is_integer", "expm1_f64", "log1p_f64", "next_up_f64",
+        "next_down_f64", "ulp_f64", "frexp_f64", "ldexp_f64",
     ]),
-    ("Complex numbers", "`Complex` / `Complex32`, their arithmetic, and repr.", [
+    ("Complex numbers", "`Complex` / `Complex32`, their arithmetic, and repr.\n\n"
+                        "Includes the full Kahan `-0.0` branch-cut `cmath` suite.", [
         "parse_complex", "repr_complex", "Complex", "Complex32",
     ]),
     ("Fixed point", "A real at a width the caller picks, with the transcendentals a width is for.", [
@@ -46,8 +51,9 @@ GROUPS = [
     ]),
     ("Binary floats", "A real carried to a width the caller picks: the "
                        "significand as wide as it needs, an exponent of its own, "
-                       "and a direction for the bits that do not fit.", [
-        "BigFloat", "Context", "Rounding", "Kind",
+                       "and a direction for the bits that do not fit.\n\n"
+                       "Supports single-rounding `fma`, eight IEEE/IBM rounding modes, and `@moonknob.Merge` context resolution.", [
+        "BigFloat", "Context", "context_default", "Rounding", "Kind",
     ]),
     ("Complex numbers at any width", "The second type the real functions "
                                      "needed: two `BigFloat` parts, the "
@@ -55,25 +61,29 @@ GROUPS = [
                                      "a caller writes out.", [
         "BigComplex",
     ]),
-    ("Fractions", "Exact rationals (`Fraction`) and infinitesimal-extended rationals (`DeltaRational`).", [
+    ("Fractions", "Exact rationals (`Fraction`) and infinitesimal-extended rationals (`DeltaRational`).\n\n"
+                  "Includes JSON codecs and numeric-equivalence `Hash`.", [
         "parse_fraction", "repr_fraction", "Fraction", "DeltaRational",
     ]),
     ("Numbers", "The tower: one value that can be any of the four kinds.", [
         "parse", "Number",
     ]),
-    ("Formatting", "The format-specification mini-language.", [
-        "format", "format_int", "format_float",
+    ("Formatting", "The format-specification mini-language.\n\n"
+                   "Unified across `Number`, `BigFloat`, and `Dec`.", [
+        "format", "format_int", "format_float", "format_bigfloat",
+        "format_decimal_parts",
     ]),
     ("Errors", "One type, four cases.", ["Refused"]),
 ]
 
 SUBPACKAGES = [
     ("flag", "Explicit status flags", "IEEE-754 style status flags (`Flags`) and flag-carrying results (`Out[T]`)."),
-    ("fp", "IEEE, AI floats, and normalized lanes", "Half-precision (`F16`), bfloat16 (`Bf16`), 8-bit (`F8E4M3`, `F8E5M2`), 4-bit MX (`Fp4E2M1`, `Ue8m0`), normalized integers (`UNorm8`, `UNorm16`, `SNorm16`), hardware double-double (`DD128`), software quad (`F128`), and batch `BytesView` codecs."),
-    ("wide", "Fixed-width wide integers", "Two's-complement 128-bit and 256-bit integers (`U128`, `I128`, `U256`, `I256`) with carry and overflow flags."),
-    ("dec", "Decimal floating point", "Base-10 floating point (`Dec`) with configurable precision, exponent bounds, and rounding (`DecCtx`)."),
-    ("iv", "Intervals and balls", "Verified enclosure arithmetic: real intervals (`Iv`), decorated intervals (`DecIv`, `Deco`), and arbitrary-precision balls (`Ball`)."),
-    ("alg", "Algebraic structures", "Algebra traits (`Semigroup`..`EuclideanDomain`, `OrderedField`, `Normed`), modular integers (`Mod`, `Zp64`), Gaussian integers (`Gauss`), integer HNF (`hnf`), univariate/multivariate polynomials (`Poly[T]`, `MPoly[T]`), resultants, Sturm isolation, and real algebraic numbers (`AlgReal`)."),
+    ("fp", "IEEE, AI floats, and normalized lanes", "Half-precision (`F16`), bfloat16 (`Bf16`), 8-bit (`F8E4M3`, `F8E5M2`), 4-bit MX (`Fp4E2M1`, `Ue8m0`), normalized integers (`UNorm8`, `UNorm16`, `SNorm16`), hardware double-double (`DD128`), software quad (`F128`), and batch `BytesView` codecs.\n\nExtends with OCP Microscaling `MX` v1.0 32-element blocks (`MxFormat`, `MxBlock`, `mx_quantize_f32`, `mx_dequantize_f32`, `mx_dot_f32`), 16-byte IEEE `binary128` codecs, `F128` `fma`/`exp`/`ln`, and zero-alloc `@moonvar/slice.MutByteSlice` batch codecs."),
+    ("wide", "Fixed-width wide integers", "Two's-complement 128-bit and 256-bit integers (`U128`, `I128`, `U256`, `I256`) with carry and overflow flags.\n\nZero-heap fixed `UInt64`-limb representation with bitwise/shift ops, `clz`/`ctz`/`popcnt`, checked/wrapping/saturating arithmetic, and LE/BE wire codecs."),
+    ("dec", "Decimal floating point", "Base-10 floating point (`Dec`) with configurable precision, exponent bounds, and rounding (`DecCtx`).\n\nIncludes `@moonknob.Merge` `DecCtx::resolve`, 8 IEEE/IBM rounding modes, `Compare`/`Hash`, `rescale`/`normalize`/`to_eng_string`/`format_dec`, decimal trig, and IEEE 754-2019 `Decimal64`/`Decimal128` DPD & BID codecs."),
+    ("iv", "Intervals and balls", "Verified enclosure arithmetic: real intervals (`Iv`), decorated intervals (`DecIv`, `Deco`), and arbitrary-precision balls (`Ball`).\n\nIncludes IEEE 1788.1 ICP reverse contractors (`rev_add`..`rev_abs`) and rigorous directed-rounding ball elementary functions."),
+    ("alg", "Algebraic structures", "Algebra traits (`Semigroup`..`EuclideanDomain`, `OrderedField`, `Normed`), modular integers (`Mod`, `Zp64`), Gaussian integers (`Gauss`), integer HNF (`hnf`), univariate/multivariate polynomials (`Poly[T]`, `MPoly[T]`), resultants, Sturm isolation, and real algebraic numbers (`AlgReal`).\n\nIncludes Montgomery domains & `O(N log N)` NTT (`Mont64`, `MontBig`, `ntt_convolve`, `Poly::mul_ntt`), Galois fields (`Gf2k`, `Gfpk`, `berlekamp_massey`), integer SNF/Diophantine/LLL (`snf`, `solve_diophantine`, `lll_reduce`), and Descartes/VCA exact algebraic field arithmetic."),
+    ("laws", "Formal Z3 numeric laws", "Formal `#proof_pure` / `proof_ensure` numeric and algebraic invariants proved by `moon prove src/laws`."),
 ]
 
 # What a trait buys the reader, in the spelling they will write. The promoted
@@ -88,6 +98,12 @@ TRAIT_NOTES = {
     "Neg": "unary -",
     "Eq": "== and !=",
     "Compare": "<, <=, >, >=",
+    "Hash": "hash()",
+    "BitAnd": "&",
+    "BitOr": "|",
+    "BitXOr": "^",
+    "Shl": "<<",
+    "Shr": ">>",
     "Debug": "to_repr()",
     "Show": "to_string()",
     "Default": "default()",
@@ -95,7 +111,8 @@ TRAIT_NOTES = {
 
 TRAIT_METHODS = {
     "add", "sub", "mul", "neg", "equal", "not_equal", "compare", "default",
-    "output", "to_string", "to_repr", "lt", "le", "gt", "ge", "op_lt", "op_le", "op_gt", "op_ge",
+    "output", "to_string", "to_repr", "lt", "le", "gt", "ge", "op_lt", "op_le",
+    "op_gt", "op_ge", "hash_combine", "hash", "land", "lor", "lxor",
 }
 
 HEAD = """<!doctype html>
@@ -256,11 +273,11 @@ def read_docs(src_dir: Path = SRC) -> dict[str, str]:
 
 
 def declared_name(declaration: str) -> str | None:
-    impl = re.match(r"pub impl \w+ for (\w+) with fn (\w+)", declaration)
+    impl = re.match(r"pub impl [@A-Za-z0-9_.]+ for (\w+) with fn (\w+)", declaration)
     if impl:
         return impl.group(1) + "::" + impl.group(2)
     match = re.match(
-        r"(?:pub(?:\((?:all|open)\))?\s+)?(?:fn(?:\[[^\]]+\])?|struct|enum|suberror|trait)\s+([A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)?)",
+        r"(?:pub(?:\((?:all|open)\))?\s+)?(?:fn(?:\[[^\]]+\])?|let|struct|enum|suberror|trait)\s+([A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)?)",
         declaration,
     )
     if match:

@@ -1,368 +1,301 @@
-// Single-precision bridges, OCP MXFP4 (E2M1) + UE8M0 block scale, and
-// normalized integer fixed-point formats (UNorm8, UNorm16, SNorm16).
+// IEEE 754 binary128 (`F128`) quad-precision arithmetic and 16-byte wire codecs.
 
 ///|
-/// Convert a 32-bit `Float` to IEEE binary16 with explicit status flags.
-pub fn F16::of_f32_out(x : Float) -> @flag.Out[F16] {
-  F16::of_f64_out(x.to_double())
+/// IEEE 754 binary128 quad-precision float backed by `BigFloat` (113-bit
+/// precision).
+#derive(Eq)
+pub struct F128 {
+  inner : @moonnum.BigFloat
 }
 
 ///|
-/// Convert a 32-bit `Float` to IEEE binary16, discarding flags.
-pub fn F16::of_f32(x : Float) -> F16 {
-  F16::of_f64_out(x.to_double()).val
+let ctx_128 : @moonnum.Context = @moonnum.Context::new(113)
+
+///|
+pub fn F128::of_f64(x : Double) -> F128 {
+  { inner: @moonnum.BigFloat::of_double(x), }
 }
 
 ///|
-/// Widen this IEEE binary16 value to a 32-bit `Float`.
-pub fn F16::to_f32(self : F16) -> Float {
-  Float::from_double(self.to_f64())
+pub fn F128::to_f64(self : F128) -> Double {
+  self.inner.to_double()
 }
 
 ///|
-/// Convert a 32-bit `Float` to OCP FP8 E4M3.
-pub fn F8E4M3::of_f32(x : Float) -> F8E4M3 {
-  F8E4M3::of_f64(x.to_double())
+pub fn F128::of_bigint(x : @bigint.BigInt) -> F128 {
+  { inner: @moonnum.BigFloat::of_bigint(x, context=ctx_128), }
 }
 
 ///|
-/// Widen this OCP FP8 E4M3 value to a 32-bit `Float`.
-pub fn F8E4M3::to_f32(self : F8E4M3) -> Float {
-  Float::from_double(self.to_f64())
+pub fn F128::parse(s : StringView) -> F128 raise @moonnum.Refused {
+  { inner: @moonnum.BigFloat::parse(s, context=ctx_128), }
 }
 
 ///|
-/// Convert a 32-bit `Float` to OCP FP8 E5M2.
-pub fn F8E5M2::of_f32(x : Float) -> F8E5M2 {
-  F8E5M2::of_f64(x.to_double())
+pub fn F128::to_string(self : F128) -> String {
+  self.inner.to_significant(34)
 }
 
 ///|
-/// Widen this OCP FP8 E5M2 value to a 32-bit `Float`.
-pub fn F8E5M2::to_f32(self : F8E5M2) -> Float {
-  Float::from_double(self.to_f64())
+pub fn F128::neg(self : F128) -> F128 {
+  { inner: -self.inner, }
 }
 
 ///|
-let fp4_magnitudes : Array[Double] = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0]
-
-///|
-/// OCP MXFP4 (4-bit floating-point E2M1: 1 sign bit, 2 exponent bits, 1 mantissa bit).
-///
-/// Encodes signed finite magnitudes `{0, 0.5, 1, 1.5, 2, 3, 4, 6}` (no Inf/NaN).
-#derive(Eq, @debug.Debug)
-pub(all) struct Fp4E2M1 {
-  bits : UInt32
+pub fn F128::abs(self : F128) -> F128 {
+  { inner: self.inner.abs(), }
 }
 
 ///|
-/// Construct from the low 4 bits.
-pub fn Fp4E2M1::from_bits(bits : UInt32) -> Fp4E2M1 {
-  { bits: bits & 0xFU, }
+pub fn F128::add(self : F128, other : F128) -> F128 {
+  { inner: ctx_128.add(self.inner, other.inner), }
 }
 
 ///|
-/// Return the low 4-bit encoding.
-pub fn Fp4E2M1::to_bits(self : Fp4E2M1) -> UInt32 {
-  self.bits
+pub fn F128::sub(self : F128, other : F128) -> F128 {
+  { inner: ctx_128.sub(self.inner, other.inner), }
 }
 
 ///|
-/// Decode to `Double`.
-pub fn Fp4E2M1::to_f64(self : Fp4E2M1) -> Double {
-  let sign = (self.bits >> 3) & 1U
-  let mag = fp4_magnitudes[(self.bits & 0x7U).reinterpret_as_int()]
-  if sign == 1U {
-    -mag
+pub fn F128::mul(self : F128, other : F128) -> F128 {
+  { inner: ctx_128.mul(self.inner, other.inner), }
+}
+
+///|
+pub fn F128::div_out(self : F128, other : F128) -> @flag.Out[F128] {
+  if other.inner.is_zero() {
+    if self.inner.is_zero() {
+      return @flag.Out::with_flags(
+        { inner: @moonnum.BigFloat::nan(), },
+        @flag.invalid,
+      )
+    }
+    return @flag.Out::with_flags(
+      {
+        inner: if self.inner.sign() < 0 {
+          @moonnum.BigFloat::negative_infinity()
+        } else {
+          @moonnum.BigFloat::infinity()
+        },
+      },
+      @flag.div_zero,
+    )
+  }
+  @flag.Out::exact({ inner: ctx_128.div(self.inner, other.inner), })
+}
+
+///|
+pub fn F128::div(self : F128, other : F128) -> F128 {
+  self.div_out(other).val
+}
+
+///|
+pub fn F128::sqrt(self : F128) -> F128 {
+  { inner: self.inner.sqrt(context=ctx_128), }
+}
+
+///|
+/// Single-rounding fused multiply-add `(self * b) + c` at 113-bit binary128 precision.
+pub fn F128::fma(self : F128, b : F128, c : F128) -> F128 {
+  { inner: self.inner.fma(b.inner, c.inner, context=ctx_128), }
+}
+
+///|
+/// Quad-precision `exp(self)`.
+pub fn F128::exp(self : F128) -> F128 {
+  { inner: self.inner.exp(context=ctx_128), }
+}
+
+///|
+/// Quad-precision natural logarithm `ln(self)`.
+pub fn F128::ln(self : F128) -> F128 {
+  { inner: self.inner.ln(context=ctx_128), }
+}
+
+///|
+fn u64_low_bi(x : @bigint.BigInt) -> UInt64 {
+  let lo = (x & 0xFFFF_FFFFN).to_int().reinterpret_as_uint().to_uint64()
+  let hi = ((x >> 32) & 0xFFFF_FFFFN).to_int().reinterpret_as_uint().to_uint64()
+  (hi << 32) | lo
+}
+
+///|
+fn f128_to_words(v : F128) -> (UInt64, UInt64) {
+  let bf = v.inner.round(context=ctx_128)
+  match bf.kind() {
+    @moonnum.Kind::NotANumber => return (0x7FFF_8000_0000_0000UL, 0UL)
+    @moonnum.Kind::PositiveInfinity => return (0x7FFF_0000_0000_0000UL, 0UL)
+    @moonnum.Kind::NegativeInfinity => return (0xFFFF_0000_0000_0000UL, 0UL)
+    @moonnum.Kind::Finite => ()
+  }
+  if bf.mantissa.is_zero() {
+    return (0UL, 0UL)
+  }
+  let neg = bf.mantissa < 0N
+  let sign_bit = if neg { 1UL << 63 } else { 0UL }
+  let mag = if neg { -bf.mantissa } else { bf.mantissa }
+  let bl = mag.bit_length()
+  let e_unbiased = bf.exponent + bl - 1
+  if e_unbiased > 16383 {
+    return (sign_bit | 0x7FFF_0000_0000_0000UL, 0UL)
+  }
+  if e_unbiased >= -16382 {
+    let aligned = if bl < 113 { mag << (113 - bl) } else { mag >> (bl - 113) }
+    let frac = aligned & ((1N << 112) - 1N)
+    let biased = (e_unbiased + 16383).to_uint64()
+    let hi = sign_bit | (biased << 48) | u64_low_bi(frac >> 64)
+    return (hi, u64_low_bi(frac))
+  }
+  // Subnormal: value = sub_frac * 2^-16494.
+  let shift = bf.exponent + 16494
+  let sub = if shift >= 0 {
+    mag << shift
   } else {
-    mag
-  }
-}
-
-///|
-/// Decode to `Float`.
-pub fn Fp4E2M1::to_f32(self : Fp4E2M1) -> Float {
-  Float::from_double(self.to_f64())
-}
-
-///|
-/// Round `x` to the nearest representable E2M1 value (ties to even, saturating at `±6.0`).
-pub fn Fp4E2M1::of_f64(x : Double) -> Fp4E2M1 {
-  if x.is_nan() {
-    return { bits: 0U, }
-  }
-  let sign = if x < 0.0 || (x == 0.0 && x.reinterpret_as_uint64() >> 63 == 1UL) {
-    0x8U
-  } else {
-    0U
-  }
-  let ax = x.abs()
-  if ax >= 6.0 || x.is_inf() {
-    return { bits: sign | 7U, }
-  }
-  let mut best = 0
-  let mut best_err = ax
-  for code in 1..<8 {
-    let err = (ax - fp4_magnitudes[code]).abs()
-    if err < best_err || (err == best_err && (code & 1) == 0) {
-      best_err = err
-      best = code
+    let r = -shift
+    if r > bl + 2 {
+      0N
+    } else {
+      let q = mag >> r
+      let rem = mag - (q << r)
+      let half = 1N << (r - 1)
+      let cmp = rem.compare(half)
+      if cmp > 0 || (cmp == 0 && (q & 1N) == 1N) {
+        q + 1N
+      } else {
+        q
+      }
     }
   }
-  { bits: sign | best.reinterpret_as_uint(), }
-}
-
-///|
-/// Round a 32-bit `Float` to the nearest representable E2M1 value.
-pub fn Fp4E2M1::of_f32(x : Float) -> Fp4E2M1 {
-  Fp4E2M1::of_f64(x.to_double())
-}
-
-///|
-/// Pack two FP4 E2M1 values into one byte (`lo` in bits `0..3`, `hi` in bits `4..7`).
-pub fn Fp4E2M1::pack_pair(lo : Fp4E2M1, hi : Fp4E2M1) -> Byte {
-  ((lo.bits & 0xFU) | ((hi.bits & 0xFU) << 4)).reinterpret_as_int().to_byte()
-}
-
-///|
-/// Unpack one byte into `(lo, hi)` FP4 E2M1 values.
-pub fn Fp4E2M1::unpack_pair(byte : Byte) -> (Fp4E2M1, Fp4E2M1) {
-  let b = byte.to_uint()
-  (Fp4E2M1::from_bits(b & 0xFU), Fp4E2M1::from_bits((b >> 4) & 0xFU))
-}
-
-///|
-/// OCP MX block scale factor E8M0 (`2^(bits - 127)` for `0..254`, `NaN` for `255`).
-#derive(Eq, @debug.Debug)
-pub(all) struct Ue8m0 {
-  bits : UInt32
-}
-
-///|
-/// Construct from an 8-bit unsigned exponent code.
-pub fn Ue8m0::from_bits(bits : UInt32) -> Ue8m0 {
-  { bits: bits & 0xFFU, }
-}
-
-///|
-/// Return the 8-bit encoding.
-pub fn Ue8m0::to_bits(self : Ue8m0) -> UInt32 {
-  self.bits
-}
-
-///|
-/// Decode E8M0 scale to `Double`.
-pub fn Ue8m0::to_f64(self : Ue8m0) -> Double {
-  let b = (self.bits & 0xFFU).reinterpret_as_int()
-  if b == 0xFF {
-    return 0.0 / 0.0
+  if sub >= 1N << 112 {
+    return (sign_bit | (1UL << 48), 0UL)
   }
-  let mut p = b - 127
-  let mut out = 1.0
-  while p > 0 {
-    out *= 2.0
-    p -= 1
-  }
-  while p < 0 {
-    out *= 0.5
-    p += 1
-  }
-  out
+  (sign_bit | u64_low_bi(sub >> 64), u64_low_bi(sub))
 }
 
 ///|
-/// Decode E8M0 scale to `Float`.
-pub fn Ue8m0::to_f32(self : Ue8m0) -> Float {
-  Float::from_double(self.to_f64())
-}
-
-///|
-/// Encode a positive finite magnitude as the nearest E8M0 power-of-two scale
-/// (clamped to `[2^-127, 2^127]`; `NaN` / `±Inf` map to `0xFF`).
-pub fn Ue8m0::of_f64(x : Double) -> Ue8m0 {
-  if x.is_nan() || x.is_inf() {
-    return { bits: 0xFFU, }
+fn f128_from_words(hi : UInt64, lo : UInt64) -> F128 {
+  let neg = hi >> 63 == 1UL
+  let biased = ((hi >> 48) & 0x7FFFUL).to_int()
+  let frac = (@bigint.BigInt::from_uint64(hi & 0xFFFF_FFFF_FFFFUL) << 64) |
+    @bigint.BigInt::from_uint64(lo)
+  if biased == 0x7FFF {
+    if frac.is_zero() {
+      return {
+        inner: if neg {
+          @moonnum.BigFloat::negative_infinity()
+        } else {
+          @moonnum.BigFloat::infinity()
+        },
+      }
+    }
+    return { inner: @moonnum.BigFloat::nan(), }
   }
-  let ax = x.abs()
-  if ax == 0.0 {
-    return { bits: 0U, }
+  if biased == 0 {
+    if frac.is_zero() {
+      return { inner: @moonnum.BigFloat::zero(context=ctx_128), }
+    }
+    let m = if neg { -frac } else { frac }
+    return { inner: @moonnum.BigFloat::from_parts(m, -16494, context=ctx_128), }
   }
-  let raw = ax.reinterpret_as_uint64()
-  let mut biased = ((raw >> 52) & 0x7FFUL).to_int() - 1023 + 127
-  let frac = raw & 0xF_FFFF_FFFF_FFFFUL
-  // Compare against 2^(e + 0.5): significand >= sqrt(2) * 2^52 (~0x1_6A09_E667_F3BCD - 2^52)
-  if frac >= 0x0_6A09_E667_F3BCDUL {
-    biased += 1
-  }
-  if biased < 0 {
-    { bits: 0U, }
-  } else if biased > 254 {
-    { bits: 254U, }
-  } else {
-    { bits: biased.reinterpret_as_uint(), }
+  let full = (1N << 112) | frac
+  let m = if neg { -full } else { full }
+  {
+    inner: @moonnum.BigFloat::from_parts(
+      m,
+      biased - 16383 - 112,
+      context=ctx_128,
+    ),
   }
 }
 
 ///|
-/// Encode a 32-bit `Float` magnitude as an E8M0 block scale.
-pub fn Ue8m0::of_f32(x : Float) -> Ue8m0 {
-  Ue8m0::of_f64(x.to_double())
-}
-
-///|
-fn clamp01(x : Double) -> Double {
-  if x.is_nan() || x <= 0.0 {
-    0.0
-  } else if x >= 1.0 {
-    1.0
-  } else {
-    x
+/// Encode `self` as 16-byte IEEE 754 `binary128` big-endian bytes.
+pub fn F128::to_be_bytes(self : F128) -> Bytes {
+  let (hi, lo) = f128_to_words(self)
+  let out = Array::make(16, b'\x00')
+  for i in 0..<8 {
+    out[i] = ((hi >> ((7 - i) * 8)) & 0xFFUL).to_int().to_byte()
+    out[8 + i] = ((lo >> ((7 - i) * 8)) & 0xFFUL).to_int().to_byte()
   }
+  Bytes::from_array(out)
 }
 
 ///|
-/// Unsigned 8-bit normalized fixed point (`0..255` mapped to `[0.0, 1.0]`).
-#derive(Eq, @debug.Debug)
-pub(all) struct UNorm8 {
-  bits : UInt32
-}
-
-///|
-/// Construct from low 8 bits.
-pub fn UNorm8::from_bits(bits : UInt32) -> UNorm8 {
-  { bits: bits & 0xFFU, }
-}
-
-///|
-/// Return the low 8-bit representation.
-pub fn UNorm8::to_bits(self : UNorm8) -> UInt32 {
-  self.bits
-}
-
-///|
-/// Convert to `Double` in `[0.0, 1.0]`.
-pub fn UNorm8::to_f64(self : UNorm8) -> Double {
-  (self.bits & 0xFFU).reinterpret_as_int().to_double() / 255.0
-}
-
-///|
-/// Convert to `Float` in `[0.0, 1.0]`.
-pub fn UNorm8::to_f32(self : UNorm8) -> Float {
-  Float::from_double(self.to_f64())
-}
-
-///|
-/// Quantize `x` clamped to `[0.0, 1.0]` into `UNorm8`.
-pub fn UNorm8::of_f64(x : Double) -> UNorm8 {
-  let q = (clamp01(x) * 255.0 + 0.5).floor().to_int()
-  { bits: q.reinterpret_as_uint() & 0xFFU, }
-}
-
-///|
-/// Quantize a 32-bit `Float` into `UNorm8`.
-pub fn UNorm8::of_f32(x : Float) -> UNorm8 {
-  UNorm8::of_f64(x.to_double())
-}
-
-///|
-/// Unsigned 16-bit normalized fixed point (`0..65535` mapped to `[0.0, 1.0]`).
-#derive(Eq, @debug.Debug)
-pub(all) struct UNorm16 {
-  bits : UInt32
-}
-
-///|
-/// Construct from low 16 bits.
-pub fn UNorm16::from_bits(bits : UInt32) -> UNorm16 {
-  { bits: bits & 0xFFFFU, }
-}
-
-///|
-/// Return the low 16-bit representation.
-pub fn UNorm16::to_bits(self : UNorm16) -> UInt32 {
-  self.bits
-}
-
-///|
-/// Convert to `Double` in `[0.0, 1.0]`.
-pub fn UNorm16::to_f64(self : UNorm16) -> Double {
-  (self.bits & 0xFFFFU).reinterpret_as_int().to_double() / 65535.0
-}
-
-///|
-/// Convert to `Float` in `[0.0, 1.0]`.
-pub fn UNorm16::to_f32(self : UNorm16) -> Float {
-  Float::from_double(self.to_f64())
-}
-
-///|
-/// Quantize `x` clamped to `[0.0, 1.0]` into `UNorm16`.
-pub fn UNorm16::of_f64(x : Double) -> UNorm16 {
-  let q = (clamp01(x) * 65535.0 + 0.5).floor().to_int()
-  { bits: q.reinterpret_as_uint() & 0xFFFFU, }
-}
-
-///|
-/// Quantize a 32-bit `Float` into `UNorm16`.
-pub fn UNorm16::of_f32(x : Float) -> UNorm16 {
-  UNorm16::of_f64(x.to_double())
-}
-
-///|
-/// Signed 16-bit normalized fixed point (`[-32767, 32767]` mapped to `[-1.0, 1.0]`,
-/// `-32768` clamped to `-1.0` per Vulkan/WebGPU rules).
-#derive(Eq, @debug.Debug)
-pub(all) struct SNorm16 {
-  bits : UInt32
-}
-
-///|
-/// Construct from low 16-bit two's complement representation.
-pub fn SNorm16::from_bits(bits : UInt32) -> SNorm16 {
-  { bits: bits & 0xFFFFU, }
-}
-
-///|
-/// Return the low 16-bit two's complement pattern.
-pub fn SNorm16::to_bits(self : SNorm16) -> UInt32 {
-  self.bits
-}
-
-///|
-/// Convert to `Double` in `[-1.0, 1.0]`.
-pub fn SNorm16::to_f64(self : SNorm16) -> Double {
-  let raw = (self.bits & 0xFFFFU).reinterpret_as_int()
-  let s = if raw >= 0x8000 { raw - 0x10000 } else { raw }
-  if s <= -32767 {
-    -1.0
-  } else {
-    s.to_double() / 32767.0
+/// Decode 16-byte IEEE 754 `binary128` big-endian bytes into `F128`.
+pub fn F128::from_be_bytes(bytes : BytesView) -> F128 raise @moonnum.Refused {
+  if bytes.length() != 16 {
+    raise @moonnum.Refused::Domain(reason="F128 binary128 requires 16 bytes")
   }
-}
-
-///|
-/// Convert to `Float` in `[-1.0, 1.0]`.
-pub fn SNorm16::to_f32(self : SNorm16) -> Float {
-  Float::from_double(self.to_f64())
-}
-
-///|
-/// Quantize `x` clamped to `[-1.0, 1.0]` into `SNorm16`.
-pub fn SNorm16::of_f64(x : Double) -> SNorm16 {
-  if x.is_nan() {
-    return { bits: 0U, }
+  let mut hi = 0UL
+  let mut lo = 0UL
+  for i in 0..<8 {
+    hi = (hi << 8) | bytes[i].to_int().to_uint64()
+    lo = (lo << 8) | bytes[8 + i].to_int().to_uint64()
   }
-  let c = if x < -1.0 { -1.0 } else if x > 1.0 { 1.0 } else { x }
-  let q = if c >= 0.0 {
-    (c * 32767.0 + 0.5).floor().to_int()
-  } else {
-    -(-c * 32767.0 + 0.5).floor().to_int()
-  }
-  { bits: q.reinterpret_as_uint() & 0xFFFFU, }
+  f128_from_words(hi, lo)
 }
 
 ///|
-/// Quantize a 32-bit `Float` into `SNorm16`.
-pub fn SNorm16::of_f32(x : Float) -> SNorm16 {
-  SNorm16::of_f64(x.to_double())
+/// Encode `self` as 16-byte IEEE 754 `binary128` little-endian bytes.
+pub fn F128::to_le_bytes(self : F128) -> Bytes {
+  let (hi, lo) = f128_to_words(self)
+  let out = Array::make(16, b'\x00')
+  for i in 0..<8 {
+    out[i] = ((lo >> (i * 8)) & 0xFFUL).to_int().to_byte()
+    out[8 + i] = ((hi >> (i * 8)) & 0xFFUL).to_int().to_byte()
+  }
+  Bytes::from_array(out)
 }
+
+///|
+/// Decode 16-byte IEEE 754 `binary128` little-endian bytes into `F128`.
+pub fn F128::from_le_bytes(bytes : BytesView) -> F128 raise @moonnum.Refused {
+  if bytes.length() != 16 {
+    raise @moonnum.Refused::Domain(reason="F128 binary128 requires 16 bytes")
+  }
+  let mut lo = 0UL
+  let mut hi = 0UL
+  for i in 0..<8 {
+    lo = lo | (bytes[i].to_int().to_uint64() << (i * 8))
+    hi = hi | (bytes[8 + i].to_int().to_uint64() << (i * 8))
+  }
+  f128_from_words(hi, lo)
+}
+
+///|
+pub impl Compare for F128 with fn compare(self, other) {
+  self.inner.compare(other.inner)
+}
+
+///|
+pub impl Add for F128 with fn add(self, other) {
+  self.add(other)
+}
+
+///|
+pub impl Sub for F128 with fn sub(self, other) {
+  self.sub(other)
+}
+
+///|
+pub impl Mul for F128 with fn mul(self, other) {
+  self.mul(other)
+}
+
+///|
+pub impl Div for F128 with fn div(self, other) {
+  self.div(other)
+}
+
+///|
+pub impl Neg for F128 with fn neg(self) {
+  self.neg()
+}
+
+///|
+pub impl Show for F128 with fn output(self, logger) {
+  logger.write_string(self.to_string())
+}
+
+///|
+pub extend F128 with Compare::{compare, lt, le, gt, ge}

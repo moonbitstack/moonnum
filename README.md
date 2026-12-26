@@ -208,12 +208,12 @@ zero, rather than dropping it.
 
 | On | Functions |
 |:--|:--|
-| integers | `floordiv`, `floor_mod`, `divmod`, `power` (with `modulus~`), `gcd`, `lcm`, `gcd_ext`, `isqrt`, `factorial`, `comb`, `perm`, `bit_length`, `bit_count`, `ilog`, `to_bytes`, `of_bytes` |
-| floats | `round_float(d, ndigits~)`, `round_big`, `floor_big`, `ceil_big`, `trunc_big`, `as_ratio`, `as_integer_ratio`, `is_integer` |
-| complex | `+ - *`, `Complex::divide`, `Complex::pow`, `abs`, `conjugate` |
-| fractions | `+ - *`, `Fraction::divide`, `Fraction::pow`, `compare`, `floor_big`, `ceil_big`, `round`, `round_big`, `trunc_big`, `as_integer_ratio`, `to_double`, `limit_denominator` |
+| integers | `floordiv`, `floor_mod`, `divmod`, `power` (with `modulus~`), `gcd` (Binary GCD), `lcm`, `gcd_ext`, `crt`, `is_prime` (Baillie-PSW), `next_prime`, `isqrt`, `isqrt_rem`, `iroot`, `factorial`, `comb`, `perm`, `bit_length`, `bit_count`, `ilog`, `to_radix`, `to_bytes`, `of_bytes` |
+| floats | `round_float(d, ndigits~)`, `round_big`, `floor_big`, `ceil_big`, `trunc_big`, `as_ratio`, `as_integer_ratio`, `is_integer`, `expm1_f64`, `log1p_f64`, `next_up_f64`, `next_down_f64`, `ulp_f64`, `frexp_f64`, `ldexp_f64` |
+| complex | `+ - *`, `Complex::divide`, `Complex::pow`, `abs`, `conjugate`, plus full Kahan `-0.0` branch-cut `cmath` (`phase`, `polar`, `rect`, `exp`, `ln`, `log10`, `sqrt`, `sin`/`cos`/`tan`, `asin`/`acos`/`atan`, `sinh`/`cosh`/`tanh`, `asinh`/`acosh`/`atanh`) |
+| fractions | `+ - *`, `Fraction::divide`, `Fraction::pow`, `compare`, `floor_big`, `ceil_big`, `round`, `round_big`, `trunc_big`, `as_integer_ratio`, `to_double`, `limit_denominator`, `ToJson`/`FromJson`, cross-type numeric `Hash` |
 | any of them | `Number::add`, `Number::sub`, `Number::mul`, `Number::divide`, `Number::pow`, `compare_numeric`, `equal_numeric` |
-| `BigFloat` | `+ - * /`, `divide`, `abs`, `sqrt`, `cbrt`, `nth_root`, `hypot`, `exp`, `expm1`, `ln`, `log1p`, `log2`, `log10`, `pow`, `powi`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh`, `round`, `pi`, `e`, `ln2`, `ln10`, `to_complex` |
+| `BigFloat` | `+ - * /`, `divide`, `fma` (single rounding), `abs`, `sqrt`, `cbrt`, `nth_root`, `hypot`, `exp`, `expm1`, `ln`, `log1p`, `log2`, `log10`, `pow`, `powi`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh`, `round`, `next_up`, `next_down`, `ldexp`, `from_parts`, `format`, `Context::resolve`, `pi`, `e`, `ln2`, `ln10`, `to_complex` |
 | `BigComplex` | `+ - *`, `divide`, `abs`, `arg`, `conjugate`, `sqrt`, `exp`, `ln`, `pow`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh`, `to_real` |
 
 `Fraction::pow` takes an integer exponent and stays a ratio — `(2/3) ** 100` is
@@ -299,16 +299,16 @@ library that panics on zero is worse than one that says so.
 | Package | What it provides |
 |:--|:--|
 | `moonnum/flag` | `Flags` and `Out[T]` for explicit IEEE 754/1788 status flags |
-| `moonnum/fp` | `F16`, `Bf16`, `F8E4M3`, `F8E5M2`, `Fp4E2M1`, `Ue8m0`, `UNorm8`/`UNorm16`/`SNorm16`, `DD128` (`dot_f64`), `F128`, and batch `BytesView` codecs |
-| `moonnum/wide` | Fixed-width `U128`, `I128`, `U256`, `I256` with checked, wrapping, and saturating ops |
-| `moonnum/dec` | Arbitrary-precision decimal floating point `Dec` with `DecCtx` |
-| `moonnum/iv` | Outward-rounded `Iv`, decorated `DecIv`, and arbitrary-precision `Ball` |
-| `moonnum/alg` | `Semigroup`..`EuclideanDomain`, `Mod`, `Zp64`, `Gauss`, integer `hnf`, `Poly[T]` (`square_free`, `subresultant_prs`, `resultant`), `sturm_count`, `AlgReal`, and `MPoly[T]` |
+| `moonnum/fp` | `F16`, `Bf16`, `F8E4M3`, `F8E5M2`, `Fp4E2M1`, `Ue8m0`, OCP Microscaling `MX` v1.0 (`MxFormat`, `MxBlock`, `mx_quantize_f32`, `mx_dequantize_f32`, `mx_dot_f32`), `UNorm8`/`UNorm16`/`SNorm16`, `DD128` (`dot_f64`), `F128` (16-byte `binary128` codecs, `fma`, `exp`, `ln`), and zero-alloc `MutByteSlice` batch codecs |
+| `moonnum/wide` | Zero-heap fixed-limb `U128`, `I128`, `U256`, `I256` with bitwise/shift ops, `clz`/`ctz`/`popcnt`, checked/wrapping/saturating ops, and LE/BE codecs |
+| `moonnum/dec` | Arbitrary-precision decimal floating point `Dec` with `@moonknob.Merge` `DecCtx::resolve`, 8 IEEE/IBM rounding modes, `Compare`/`Hash`, `rescale`/`normalize`/`to_eng_string`/`format_dec`, decimal trig, and IEEE 754-2019 `Decimal64`/`Decimal128` DPD & BID codecs |
+| `moonnum/iv` | Outward-rounded `Iv`, decorated `DecIv`, IEEE 1788.1 ICP reverse contractors (`rev_add`..`rev_abs`), and rigorous midpoint-radius `Ball` |
+| `moonnum/alg` | `Semigroup`..`OrderedField`, `Mod`, `Zp64`, `Mont64`/`MontBig`/`ntt_convolve`/`Poly::mul_ntt`, `Gf2k`/`Gfpk`/`berlekamp_massey`, `Gauss`, `hnf`/`snf`/`solve_diophantine`/`lll_reduce`, `Poly[T]`, `MPoly[T]`, `sturm_count`/`vca_isolate_positive`, and `AlgReal` exact field closure |
+| `moonnum/laws` | 14 Z3-proved `proof_ensure` numeric and algebraic invariants (`moon prove src/laws`) |
 
 ## What this is not
 
 - **Not a bignum encoding.** Variable-length integer encodings live elsewhere.
-- **Not complex math.** `cmath`'s functions are out until something needs them.
 - **Not a fifth kind in `Number`.** The tower's kinds are widthless, and a
   `BigFloat` or `Dec` carries its own context, so it stands beside the
   tower rather than in it.
@@ -332,7 +332,7 @@ library that panics on zero is worse than one that says so.
 
 ## Conformance
 
-`scripts/verify_formal.py` proves 4 Z3 SMT algebraic invariants (`DeltaRational` strict inequality, `Zp64` `add_mod_u64` exactness, `HNF` unimodularity, `Sylvester` resultant) and `scripts/check_interop.py` cross-checks 54 numeric/text round-trips against CPython 3.13 in the `conformance` CI job.
+`moon prove src/laws` formally proves 14 Z3 `proof_ensure` numeric laws (15 Why3 goals), `scripts/verify_formal.py` proves 4 Z3 SMT algebraic invariants (`DeltaRational` strict inequality, `Zp64` `add_mod_u64` exactness, `HNF` unimodularity, `Sylvester` resultant), and `scripts/check_interop.py` cross-checks 54 numeric/text round-trips against CPython in the `conformance` CI job.
 
 ## Licence
 

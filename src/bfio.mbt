@@ -319,3 +319,60 @@ fn parse_digits(
     value
   }
 }
+
+///|
+/// Format a `BigFloat` under PEP 3101 format specifications.
+pub fn format_bigfloat(
+  value : BigFloat,
+  spec_text : StringView,
+) -> String raise Refused {
+  let spec = parse_spec(spec_text)
+  if spec.ty != '\u{0}' &&
+    spec.ty != 'e' &&
+    spec.ty != 'E' &&
+    spec.ty != 'f' &&
+    spec.ty != 'F' &&
+    spec.ty != 'g' &&
+    spec.ty != 'G' &&
+    spec.ty != '%' &&
+    spec.ty != 'n' {
+    malformed(spec.ty_at, "unknown format code for a BigFloat")
+  }
+  if value.kind != Finite {
+    return format_special_kind(value.kind, spec)
+  }
+  if spec.ty == '\u{0}' && spec.precision < 0 {
+    let text = value.to_string()
+    let (sign_char, body) = split_sign(text)
+    let sign = if sign_char == '\u{0}' {
+      sign_char_for(false, spec)
+    } else {
+      sign_char
+    }
+    let (sep, size) = grouping_for(spec, 'g')
+    let mut int_len = 0
+    while int_len < body.length() && is_digit(body.get_char(int_len).unwrap()) {
+      int_len += 1
+    }
+    return layout_number(
+      sign,
+      "",
+      slice(body, 0, int_len),
+      slice(body, int_len, body.length()),
+      spec,
+      sep,
+      size,
+    )
+  }
+  let (neg, top, bottom) = ratio_of(value)
+  format_rational_float(neg, top, bottom, spec)
+}
+
+///|
+/// Format this `BigFloat` under PEP 3101 format specifications.
+pub fn BigFloat::format(
+  self : BigFloat,
+  spec_text : StringView,
+) -> String raise Refused {
+  format_bigfloat(self, spec_text)
+}

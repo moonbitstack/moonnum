@@ -140,16 +140,19 @@ pub impl Show for DeltaRational with fn to_string(self) {
 }
 
 ///|
+/// Add two extended rationals component-wise.
 pub impl Add for DeltaRational with fn add(self, other) {
   self.add(other)
 }
 
 ///|
+/// Subtract two extended rationals component-wise.
 pub impl Sub for DeltaRational with fn sub(self, other) {
   self.sub(other)
 }
 
 ///|
+/// Negate both components `-self`.
 pub impl Neg for DeltaRational with fn neg(self) {
   self.neg()
 }

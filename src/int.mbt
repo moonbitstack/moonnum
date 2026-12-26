@@ -155,13 +155,7 @@ pub fn floordiv(
   if b == 0N {
     raise ZeroDivision
   }
-  let q = a / b
-  let r = a % b
-  if r != 0N && (r < 0N) != (b < 0N) {
-    q - 1N
-  } else {
-    q
-  }
+  floor_div_signed(a, b)
 }
 
 ///|
@@ -263,161 +257,6 @@ pub fn power(
 }
 
 ///|
-/// The greatest common divisor, always non-negative.
-pub fn gcd(a : @bigint.BigInt, b : @bigint.BigInt) -> @bigint.BigInt {
-  let mut x = if a < 0N { -a } else { a }
-  let mut y = if b < 0N { -b } else { b }
-  while y != 0N {
-    let next = x % y
-    x = y
-    y = next
-  }
-  x
-}
-
-///|
-/// The least common multiple, always non-negative; zero when either side is.
-pub fn lcm(a : @bigint.BigInt, b : @bigint.BigInt) -> @bigint.BigInt {
-  if a == 0N || b == 0N {
-    return 0N
-  }
-  let product = (if a < 0N { -a } else { a }) * (if b < 0N { -b } else { b })
-  product / gcd(a, b)
-}
-
-///|
-/// The gcd and the two coefficients that spell it: `(g, x, y)` with
-/// `a * x + b * y == g` and `g` non-negative.
-///
-/// This is the extended Euclidean algorithm, the same walk `inverse_mod` makes
-/// with only one column kept. Both zero gives `(0, 1, 0)`, the coefficient pair
-/// that satisfies the identity for the only case with no gcd to speak of.
-pub fn gcd_ext(
-  a : @bigint.BigInt,
-  b : @bigint.BigInt,
-) -> (@bigint.BigInt, @bigint.BigInt, @bigint.BigInt) {
-  let mut old_r = if a < 0N { -a } else { a }
-  let mut r = if b < 0N { -b } else { b }
-  let mut old_s = 1N
-  let mut s = 0N
-  let mut old_t = 0N
-  let mut t = 1N
-  while r != 0N {
-    let q = old_r / r
-    let next_r = old_r - q * r
-    old_r = r
-    r = next_r
-    let next_s = old_s - q * s
-    old_s = s
-    s = next_s
-    let next_t = old_t - q * t
-    old_t = t
-    t = next_t
-  }
-  let x = if a < 0N { -old_s } else { old_s }
-  let y = if b < 0N { -old_t } else { old_t }
-  (old_r, x, y)
-}
-
-///|
-/// `math.isqrt(n)`: the floor of the square root.
-pub fn isqrt(n : @bigint.BigInt) -> @bigint.BigInt raise Refused {
-  if n < 0N {
-    raise Domain(reason="isqrt() of a negative number")
-  }
-  if n < 2N {
-    return n
-  }
-  // Newton's method from above converges in a handful of steps.
-  let mut x = 1N << ((n.bit_length() + 1) / 2)
-  while true {
-    let y = (x + n / x) >> 1
-    if y >= x {
-      break
-    }
-    x = y
-  }
-  x
-}
-
-///|
-/// `math.factorial(n)`.
-pub fn factorial(n : @bigint.BigInt) -> @bigint.BigInt raise Refused {
-  if n < 0N {
-    raise Domain(reason="factorial() of a negative number")
-  }
-  product_range(2N, n)
-}
-
-///|
-/// The product of `lo` through `hi`, by halving.
-///
-/// Multiplying a thousand small numbers one at a time keeps the running product
-/// small for one step and large for the rest; halving makes every product the
-/// same size, which is the difference between a second and a few minutes at the
-/// sizes a factorial is asked for.
-fn product_range(lo : @bigint.BigInt, hi : @bigint.BigInt) -> @bigint.BigInt {
-  if lo > hi {
-    return 1N
-  }
-  if hi - lo <= 8N {
-    let mut product = 1N
-    let mut i = lo
-    while i <= hi {
-      product = product * i
-      i += 1N
-    }
-    return product
-  }
-  let middle = (lo + hi) >> 1
-  product_range(lo, middle) * product_range(middle + 1N, hi)
-}
-
-///|
-/// `math.comb(n, k)`: the number of ways to choose `k` from `n` without
-/// repetition.
-pub fn comb(
-  n : @bigint.BigInt,
-  k : @bigint.BigInt,
-) -> @bigint.BigInt raise Refused {
-  if n < 0N || k < 0N {
-    raise Domain(reason="comb() requires non-negative arguments")
-  }
-  if k > n {
-    return 0N
-  }
-  let smaller = if k > n - k { n - k } else { k }
-  let mut result = 1N
-  let mut i = 1N
-  while i <= smaller {
-    result = result * (n - smaller + i) / i
-    i += 1N
-  }
-  result
-}
-
-///|
-/// `math.perm(n, k)`: the number of ways to choose `k` from `n` in order.
-pub fn perm(
-  n : @bigint.BigInt,
-  k : @bigint.BigInt,
-) -> @bigint.BigInt raise Refused {
-  if n < 0N || k < 0N {
-    raise Domain(reason="perm() requires non-negative arguments")
-  }
-  if k > n {
-    return 0N
-  }
-  let mut result = 1N
-  let mut i = n - k + 1N
-  while i <= n {
-    result = result * i
-    i += 1N
-  }
-  result
-}
-
-///|
 /// The number of bits needed to represent `n`, sign excluded: `int.bit_length`.
 pub fn bit_length(n : @bigint.BigInt) -> Int32 {
   n.bit_length()
@@ -467,37 +306,6 @@ pub fn to_radix(
 }
 
 ///|
-/// The floor of the logarithm of `|n|` in `base`, for `base >= 2`.
-///
-/// The answer is an integer exponent, so `ilog(1000, base=10)` is three and the
-/// count of decimal digits of `n` is `ilog(n) + 1`. Zero has no logarithm and is
-/// refused, as is a base below two.
-pub fn ilog(
-  n : @bigint.BigInt,
-  base~ : @bigint.BigInt = 10N,
-) -> Int32 raise Refused {
-  if base < 2N {
-    raise Domain(reason="ilog() base must be at least 2")
-  }
-  if n == 0N {
-    raise Domain(reason="ilog() of zero")
-  }
-  let magnitude = if n < 0N { -n } else { n }
-  // A radix the writer knows gives the digit count in one pass; a larger base
-  // has no spelling, so the powers are counted instead.
-  if base <= 36N {
-    return magnitude.to_string(radix=base.to_int()).length() - 1
-  }
-  let mut power = 1N
-  let mut exponent = 0
-  while power * base <= magnitude {
-    power = power * base
-    exponent = exponent + 1
-  }
-  exponent
-}
-
-///|
 /// `int.to_bytes`: `length` bytes holding `n`, big-endian unless `big~ = false`.
 ///
 /// A signed result is two's complement; an unsigned one refuses negatives.
@@ -524,37 +332,14 @@ pub fn to_bytes(
   let encoded = if n < 0N { n + (1N << width) } else { n }
   let mut cursor = encoded
   let out = Array::make(length, b'\x00')
-  let mut i = length - 1
-  while i >= 0 {
-    out[i] = (cursor % 256N).to_int().to_byte()
-    cursor = cursor >> 8
-    i -= 1
-  }
-  let bytes = Bytes::from_array(out)
-  if big {
-    bytes
-  } else {
-    reverse_bytes(bytes)
-  }
-}
-
-///|
-/// A copy of `bytes` with the order of its bytes reversed.
-fn reverse_bytes(bytes : Bytes) -> Bytes {
-  let n = bytes.length()
-  let out = Array::make(n, b'\x00')
   let mut i = 0
-  while i < n {
-    out[i] = bytes[i]
+  while i < length {
+    let idx = if big { length - 1 - i } else { i }
+    out[idx] = (cursor % 256N).to_int().to_byte()
+    cursor = cursor >> 8
     i += 1
   }
-  let reversed = Array::make(n, b'\x00')
-  let mut j = 0
-  while j < n {
-    reversed[j] = out[n - 1 - j]
-    j += 1
-  }
-  Bytes::from_array(reversed)
+  Bytes::from_array(out)
 }
 
 ///|
@@ -583,124 +368,30 @@ pub fn of_bytes(
 }
 
 ///|
-/// Exact integer square root and remainder `(r, rem)` such that
-/// `r^2 + rem == n` and `0 <= rem < 2r + 1`.
-pub fn isqrt_rem(
+/// The floor of the logarithm of `|n|` in `base`, for `base >= 2`.
+///
+/// The answer is an integer exponent, so `ilog(1000, base=10)` is three and the
+/// count of decimal digits of `n` is `ilog(n) + 1`. Zero has no logarithm and is
+/// refused, as is a base below two.
+pub fn ilog(
   n : @bigint.BigInt,
-) -> (@bigint.BigInt, @bigint.BigInt) raise Refused {
-  let r = isqrt(n)
-  (r, n - r * r)
-}
-
-///|
-/// Exact integer `k`-th root truncated toward zero (`r^k <= n < (r+1)^k` for
-/// `n >= 0`; odd roots of negative integers return `-iroot(-n, k)`).
-pub fn iroot(n : @bigint.BigInt, k : Int32) -> @bigint.BigInt raise Refused {
-  if k <= 0 {
-    raise Domain(reason="root degree must be positive")
+  base~ : @bigint.BigInt = 10N,
+) -> Int32 raise Refused {
+  if base < 2N {
+    raise Domain(reason="ilog() base must be at least 2")
   }
-  if n < 0N {
-    if k % 2 == 0 {
-      raise Domain(reason="even root of negative integer is undefined")
-    }
-    return -iroot(-n, k)
+  if n == 0N {
+    raise Domain(reason="ilog() of zero")
   }
-  if n == 0N || n == 1N || k == 1 {
-    return n
+  let magnitude = if n < 0N { -n } else { n }
+  if base <= 36N {
+    return magnitude.to_string(radix=base.to_int()).length() - 1
   }
-  if k == 2 {
-    return isqrt(n)
+  let mut p = 1N
+  let mut exponent = 0
+  while p * base <= magnitude {
+    p = p * base
+    exponent = exponent + 1
   }
-  let kb = @bigint.BigInt::from_int(k)
-  let km1 = @bigint.BigInt::from_int(k - 1)
-  let shift = (n.bit_length() + k - 1) / k
-  let mut x = 1N << shift
-  for ;; {
-    let xp = x.pow(km1)
-    let next = (km1 * x + n / xp) / kb
-    if next >= x {
-      return x
-    }
-    x = next
-  }
-}
-
-///|
-fn mod_pow_raw(
-  base : @bigint.BigInt,
-  exp : @bigint.BigInt,
-  modulus : @bigint.BigInt,
-) -> @bigint.BigInt {
-  let mut b = base % modulus
-  let mut e = exp
-  let mut acc = 1N
-  while e > 0N {
-    if (e & 1N) == 1N {
-      acc = acc * b % modulus
-    }
-    b = b * b % modulus
-    e = e >> 1
-  }
-  acc
-}
-
-///|
-/// Deterministic Miller-Rabin primality test (exact for all 64-bit integers and
-/// tested against 12 strong prime bases for larger `@bigint.BigInt` values).
-pub fn is_prime(n : @bigint.BigInt) -> Bool {
-  if n < 2N {
-    return false
-  }
-  let small : Array[@bigint.BigInt] = [
-    2N, 3N, 5N, 7N, 11N, 13N, 17N, 19N, 23N, 29N, 31N, 37N,
-  ]
-  for p in small {
-    if n == p {
-      return true
-    }
-    if n % p == 0N {
-      return false
-    }
-  }
-  let n_minus_1 = n - 1N
-  let mut d = n_minus_1
-  let mut s = 0
-  while (d & 1N) == 0N {
-    d = d >> 1
-    s += 1
-  }
-  for a in small {
-    if a >= n {
-      continue
-    }
-    let mut x = mod_pow_raw(a, d, n)
-    if x == 1N || x == n_minus_1 {
-      continue
-    }
-    let mut composite = true
-    for _ in 1..<s {
-      x = x * x % n
-      if x == n_minus_1 {
-        composite = false
-        break
-      }
-    }
-    if composite {
-      return false
-    }
-  }
-  true
-}
-
-///|
-/// Smallest prime strictly greater than `n` (or `2` when `n < 2`).
-pub fn next_prime(n : @bigint.BigInt) -> @bigint.BigInt {
-  if n < 2N {
-    return 2N
-  }
-  let mut cand = if (n & 1N) == 0N { n + 1N } else { n + 2N }
-  while !is_prime(cand) {
-    cand = cand + 2N
-  }
-  cand
+  exponent
 }

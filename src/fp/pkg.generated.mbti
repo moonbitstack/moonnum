@@ -6,40 +6,79 @@ import {
   "moonbitlang/core/debug",
   "moonbitstack/moonnum",
   "moonbitstack/moonnum/flag",
+  "moonbitstack/moonvar/slice",
 }
 
 // Values
 pub fn decode_bf16_le(BytesView) -> Array[Bf16] raise @moonnum.Refused
 
+pub fn decode_bf16_le_into(BytesView, FixedArray[Bf16]) -> Int32 raise @moonnum.Refused
+
 pub fn decode_f16_le(BytesView) -> Array[F16] raise @moonnum.Refused
+
+pub fn decode_f16_le_into(BytesView, FixedArray[F16]) -> Int32 raise @moonnum.Refused
 
 pub fn decode_f8e4m3(BytesView) -> Array[F8E4M3]
 
+pub fn decode_f8e4m3_into(BytesView, FixedArray[F8E4M3]) -> Int32 raise @moonnum.Refused
+
 pub fn decode_f8e5m2(BytesView) -> Array[F8E5M2]
+
+pub fn decode_f8e5m2_into(BytesView, FixedArray[F8E5M2]) -> Int32 raise @moonnum.Refused
 
 pub fn decode_fp4_packed(BytesView, count~ : Int32) -> Array[Fp4E2M1] raise @moonnum.Refused
 
+pub fn decode_fp4_packed_into(BytesView, count~ : Int32, FixedArray[Fp4E2M1]) -> Int32 raise @moonnum.Refused
+
 pub fn decode_snorm16_le(BytesView) -> Array[SNorm16] raise @moonnum.Refused
+
+pub fn decode_snorm16_le_into(BytesView, FixedArray[SNorm16]) -> Int32 raise @moonnum.Refused
 
 pub fn decode_unorm16_le(BytesView) -> Array[UNorm16] raise @moonnum.Refused
 
+pub fn decode_unorm16_le_into(BytesView, FixedArray[UNorm16]) -> Int32 raise @moonnum.Refused
+
 pub fn decode_unorm8(BytesView) -> Array[UNorm8]
+
+pub fn decode_unorm8_into(BytesView, FixedArray[UNorm8]) -> Int32 raise @moonnum.Refused
 
 pub fn encode_bf16_le(ArrayView[Bf16]) -> Bytes
 
+pub fn encode_bf16_le_into(ArrayView[Bf16], @slice.MutByteSlice) -> Int32 raise @moonnum.Refused
+
 pub fn encode_f16_le(ArrayView[F16]) -> Bytes
+
+pub fn encode_f16_le_into(ArrayView[F16], @slice.MutByteSlice) -> Int32 raise @moonnum.Refused
 
 pub fn encode_f8e4m3(ArrayView[F8E4M3]) -> Bytes
 
+pub fn encode_f8e4m3_into(ArrayView[F8E4M3], @slice.MutByteSlice) -> Int32 raise @moonnum.Refused
+
 pub fn encode_f8e5m2(ArrayView[F8E5M2]) -> Bytes
+
+pub fn encode_f8e5m2_into(ArrayView[F8E5M2], @slice.MutByteSlice) -> Int32 raise @moonnum.Refused
 
 pub fn encode_fp4_packed(ArrayView[Fp4E2M1]) -> Bytes
 
+pub fn encode_fp4_packed_into(ArrayView[Fp4E2M1], @slice.MutByteSlice) -> Int32 raise @moonnum.Refused
+
 pub fn encode_snorm16_le(ArrayView[SNorm16]) -> Bytes
+
+pub fn encode_snorm16_le_into(ArrayView[SNorm16], @slice.MutByteSlice) -> Int32 raise @moonnum.Refused
 
 pub fn encode_unorm16_le(ArrayView[UNorm16]) -> Bytes
 
+pub fn encode_unorm16_le_into(ArrayView[UNorm16], @slice.MutByteSlice) -> Int32 raise @moonnum.Refused
+
 pub fn encode_unorm8(ArrayView[UNorm8]) -> Bytes
+
+pub fn encode_unorm8_into(ArrayView[UNorm8], @slice.MutByteSlice) -> Int32 raise @moonnum.Refused
+
+pub fn mx_dequantize_f32(MxBlock) -> Array[Float] raise @moonnum.Refused
+
+pub fn mx_dot_f32(MxBlock, MxBlock) -> Float raise @moonnum.Refused
+
+pub fn mx_quantize_f32(ArrayView[Float], format? : MxFormat) -> MxBlock raise @moonnum.Refused
 
 // Errors
 
@@ -102,20 +141,36 @@ pub impl Sub for DD128
 pub struct F128 {
   inner : @moonnum.BigFloat
 }
+pub fn F128::abs(Self) -> Self
 pub fn F128::add(Self, Self) -> Self
+pub fn F128::compare(Self, Self) -> Int32
 pub fn F128::div(Self, Self) -> Self
 pub fn F128::div_out(Self, Self) -> @flag.Out[Self]
+pub fn F128::exp(Self) -> Self
+pub fn F128::fma(Self, Self, Self) -> Self
+pub fn F128::from_be_bytes(BytesView) -> Self raise @moonnum.Refused
+pub fn F128::from_le_bytes(BytesView) -> Self raise @moonnum.Refused
+pub fn F128::ge(Self, Self) -> Bool
+pub fn F128::gt(Self, Self) -> Bool
+pub fn F128::le(Self, Self) -> Bool
+pub fn F128::ln(Self) -> Self
+pub fn F128::lt(Self, Self) -> Bool
 pub fn F128::mul(Self, Self) -> Self
+pub fn F128::neg(Self) -> Self
 pub fn F128::of_bigint(@bigint.BigInt) -> Self
 pub fn F128::of_f64(Double) -> Self
 pub fn F128::parse(StringView) -> Self raise @moonnum.Refused
 pub fn F128::sqrt(Self) -> Self
 pub fn F128::sub(Self, Self) -> Self
+pub fn F128::to_be_bytes(Self) -> Bytes
 pub fn F128::to_f64(Self) -> Double
+pub fn F128::to_le_bytes(Self) -> Bytes
 pub fn F128::to_string(Self) -> String
 pub impl Add for F128
+pub impl Compare for F128
 pub impl Div for F128
 pub impl Mul for F128
+pub impl Neg for F128
 pub impl Show for F128
 pub impl Sub for F128
 
@@ -170,6 +225,25 @@ pub fn Fp4E2M1::to_bits(Self) -> UInt32
 pub fn Fp4E2M1::to_f32(Self) -> Float
 pub fn Fp4E2M1::to_f64(Self) -> Double
 pub fn Fp4E2M1::unpack_pair(Byte) -> (Self, Self)
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MxBlock {
+  format : MxFormat
+  scale : Ue8m0
+  data : Bytes
+}
+pub fn MxBlock::decode(MxFormat, BytesView) -> Self raise @moonnum.Refused
+pub fn MxBlock::write_into(Self, @slice.MutByteSlice) -> Int32 raise @moonnum.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MxFormat {
+  MxFp8E4M3
+  MxFp8E5M2
+  MxFp6E3M2
+  MxFp6E2M3
+  MxFp4E2M1
+  MxInt8
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SNorm16 {

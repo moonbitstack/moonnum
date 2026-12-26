@@ -6,6 +6,30 @@ pub fn law_clamp_idempotent(Int32, Int32, Int32) -> Bool
 
 pub fn law_clamp_in_bounds(Int32, Int32, Int32) -> Bool
 
+pub fn law_crt_remainder_bound(Int32, Int32) -> Bool
+
+pub fn law_delta_order_antisymmetric(Int32, Int32, Int32, Int32) -> Bool
+
+pub fn law_delta_order_transitive(Int32, Int32, Int32, Int32, Int32, Int32) -> Bool
+
+pub fn law_flags_has_monotone(Int32, Int32, Int32) -> Bool
+
+pub fn law_flags_merge_associative(Int32, Int32, Int32) -> Bool
+
+pub fn law_flags_merge_commutative(Int32, Int32) -> Bool
+
+pub fn law_flags_merge_idempotent(Int32) -> Bool
+
+pub fn law_fraction_pos_den_canonical(Int32, Int32) -> Bool
+
+pub fn law_iv_add_monotone(Int32, Int32, Int32, Int32, Int32, Int32) -> Bool
+
+pub fn law_iv_mul_nonneg_monotone(Int32, Int32, Int32, Int32, Int32, Int32) -> Bool
+
+pub fn law_mont_redc_range(Int32, Int32) -> Bool
+
+pub fn law_ue8m0_bias_bijection(Int32) -> Bool
+
 // Errors
 
 // Types and methods

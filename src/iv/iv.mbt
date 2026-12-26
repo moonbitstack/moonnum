@@ -1,30 +1,13 @@
-// Outward-rounded interval arithmetic (IEEE 1788 style), decorated intervals,
-// and arbitrary-precision midpoint-radius balls.
+// Outward-rounded real interval arithmetic (`Iv`, IEEE 1788.1 style).
 
 ///|
 fn next_down(x : Double) -> Double {
-  if x.is_nan() || x == -1.0 / 0.0 {
-    return x
-  }
-  if x == 0.0 {
-    return -5.0e-324
-  }
-  let u = x.reinterpret_as_uint64()
-  let nu = if x > 0.0 { u - 1UL } else { u + 1UL }
-  nu.reinterpret_as_double()
+  @moonnum.next_down_f64(x)
 }
 
 ///|
 fn next_up(x : Double) -> Double {
-  if x.is_nan() || x == 1.0 / 0.0 {
-    return x
-  }
-  if x == 0.0 {
-    return 5.0e-324
-  }
-  let u = x.reinterpret_as_uint64()
-  let nu = if x > 0.0 { u + 1UL } else { u - 1UL }
-  nu.reinterpret_as_double()
+  @moonnum.next_up_f64(x)
 }
 
 ///|
@@ -169,6 +152,23 @@ pub fn Iv::mul(self : Iv, other : Iv) -> Iv {
 }
 
 ///|
+/// Tight outward-rounded square `x^2` (strictly non-negative lower bound when straddling zero).
+pub fn Iv::sqr(self : Iv) -> Iv {
+  if self.is_empty() {
+    return empty
+  }
+  if self.lo >= 0.0 {
+    { lo: next_down(self.lo * self.lo), hi: next_up(self.hi * self.hi), }
+  } else if self.hi <= 0.0 {
+    { lo: next_down(self.hi * self.hi), hi: next_up(self.lo * self.lo), }
+  } else {
+    let a = -self.lo
+    let m = if a > self.hi { a } else { self.hi }
+    { lo: 0.0, hi: next_up(m * m), }
+  }
+}
+
+///|
 pub fn Iv::div(self : Iv, other : Iv) -> Iv {
   if self.is_empty() || other.is_empty() {
     return empty
@@ -267,7 +267,6 @@ pub fn Iv::sin(self : Iv) -> Iv {
   let s2 = @math.sin(self.hi)
   let mut lo = if s1 < s2 { s1 } else { s2 }
   let mut hi = if s1 > s2 { s1 } else { s2 }
-  // Check interior extrema at pi/2 + 2kpi and 3pi/2 + 2kpi
   let two_pi = 6.283185307179586
   let half_pi = 1.5707963267948966
   let k_max = ((self.hi - half_pi) / two_pi).floor()
@@ -320,109 +319,4 @@ pub impl Div for Iv with fn div(self, other) {
 ///|
 pub impl Neg for Iv with fn neg(self) {
   self.neg()
-}
-
-///|
-/// IEEE 1788 decoration tag.
-#derive(Eq, Compare)
-pub(all) enum Deco {
-  Ill
-  Trv
-  Def
-  Dac
-  Com
-}
-
-///|
-fn min_deco(a : Deco, b : Deco) -> Deco {
-  if a < b {
-    a
-  } else {
-    b
-  }
-}
-
-///|
-/// Decorated interval tracking continuity and domain validity.
-#derive(Eq)
-pub(all) struct DecIv {
-  iv : Iv
-  deco : Deco
-}
-
-///|
-pub fn DecIv::new(iv : Iv, deco~ : Deco = Com) -> DecIv {
-  if iv.is_empty() {
-    { iv: empty, deco: Trv, }
-  } else {
-    { iv, deco, }
-  }
-}
-
-///|
-pub fn DecIv::add(self : DecIv, other : DecIv) -> DecIv {
-  DecIv::new(self.iv + other.iv, deco=min_deco(self.deco, other.deco))
-}
-
-///|
-pub fn DecIv::div(self : DecIv, other : DecIv) -> DecIv {
-  if other.iv.contains(0.0) {
-    return { iv: self.iv / other.iv, deco: Trv, }
-  }
-  DecIv::new(self.iv / other.iv, deco=min_deco(self.deco, other.deco))
-}
-
-///|
-pub fn DecIv::sqrt(self : DecIv) -> DecIv {
-  if self.iv.lo < 0.0 {
-    return { iv: self.iv.sqrt(), deco: Trv, }
-  }
-  DecIv::new(self.iv.sqrt(), deco=self.deco)
-}
-
-///|
-/// Arbitrary-precision midpoint-radius ball `mid +/- rad`.
-#derive(Eq)
-pub(all) struct Ball {
-  mid : @moonnum.BigFloat
-  rad : @moonnum.BigFloat
-}
-
-///|
-pub fn Ball::new(
-  mid : @moonnum.BigFloat,
-  rad~ : @moonnum.BigFloat = @moonnum.BigFloat::zero(),
-) -> Ball {
-  { mid, rad: rad.abs(), }
-}
-
-///|
-pub fn Ball::add(
-  self : Ball,
-  other : Ball,
-  ctx~ : @moonnum.Context = @moonnum.context_default,
-) -> Ball {
-  let mid = ctx.add(self.mid, other.mid)
-  let ulp = @moonnum.BigFloat::of_double(1.0e-15)
-  let rad = ctx.add(ctx.add(self.rad, other.rad), ctx.mul(mid.abs(), ulp))
-  { mid, rad, }
-}
-
-///|
-pub fn Ball::mul(
-  self : Ball,
-  other : Ball,
-  ctx~ : @moonnum.Context = @moonnum.context_default,
-) -> Ball {
-  let mid = ctx.mul(self.mid, other.mid)
-  let r1 = ctx.mul(self.mid.abs(), other.rad)
-  let r2 = ctx.mul(other.mid.abs(), self.rad)
-  let r3 = ctx.mul(self.rad, other.rad)
-  let rad = ctx.add(ctx.add(r1, r2), r3)
-  { mid, rad, }
-}
-
-///|
-pub fn Ball::contains(self : Ball, x : @moonnum.BigFloat) -> Bool {
-  (x - self.mid).abs() <= self.rad
 }

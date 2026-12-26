@@ -99,7 +99,12 @@ test "a context takes the width and the direction" {
 }
 ```
 
-`@moonnum.Rounding` has `Nearest`, `Floor`, `Ceiling`, `Down` and `Up`.
+`@moonnum.Rounding` covers all 8 IEEE 754 / IBM decimal modes (`Nearest`,
+`Floor`, `Ceiling`, `Down`, `Up`, `TiesToAway`, `TiesToZero`, `Round05Up`), and
+`Context::resolve` / `@dec.DecCtx::resolve` merge flat overrides onto a base
+context via `@moonknob.Merge`. `BigFloat::fma` and `@dec.Dec::fma_out` perform
+true single-rounding fused multiply-add, while `format_bigfloat` and
+`@dec.format_dec` bring PEP 3101 formatting to both arbitrary-precision types.
 
 ## Two answers the obvious spelling loses
 
@@ -162,16 +167,17 @@ test "the wider field at any width" {
   branches, with the cut read from above because nothing here can spell a signed
   zeros.
 
-## Subpackages (0.4.1)
+## Subpackages
 
 | Subpackage | Key types | Purpose |
 |:--|:--|:--|
 | `moonnum/flag` | `Flags`, `Out[T]` | Explicit IEEE-style status flags (`inexact`, `overflow`, `underflow`, `div_zero`, `invalid`, `subnormal`) |
-| `moonnum/fp` | `F16`, `Bf16`, `F8E4M3`, `F8E5M2`, `Fp4E2M1`, `Ue8m0`, `UNorm8`/`16`, `SNorm16`, `DD128`, `F128` | Low-bit AI/IEEE floats, normalized lanes, quad double-double (`DD128`), binary128, and batch `BytesView` codecs |
-| `moonnum/wide` | `U128`, `I128`, `U256`, `I256` | Fixed-width 128-bit and 256-bit integers with overflow flags |
-| `moonnum/dec` | `Dec`, `DecCtx` | Base-10 floating point with precision/rounding contexts |
-| `moonnum/iv` | `Iv`, `DecIv`, `Deco`, `Ball` | Interval and arbitrary-precision ball enclosure arithmetic |
-| `moonnum/alg` | `Semiring`, `Ring`, `EuclideanDomain`, `Field`, `Mod`, `Zp64`, `Gauss`, `hnf`, `Poly[T]`, `AlgReal`, `MPoly[T]` | Algebraic traits, 64-bit prime fields, HNF, resultants, Sturm isolation, and multivariate polynomials |
+| `moonnum/fp` | `F16`, `Bf16`, `F8E4M3`, `F8E5M2`, `Fp4E2M1`, `Ue8m0`, `MxBlock`, `UNorm8`/`16`, `SNorm16`, `DD128`, `F128` | Low-bit AI/IEEE floats, OCP Microscaling `MX` v1.0 32-element block quantize/dequantize/dot, normalized lanes, quad double-double (`DD128`), 16-byte IEEE `binary128` (`F128`), and zero-alloc `MutByteSlice` batch codecs |
+| `moonnum/wide` | `U128`, `I128`, `U256`, `I256` | Zero-heap fixed `UInt64`-limb 128-bit and 256-bit integers with bitwise/shift ops, `clz`/`ctz`/`popcnt`, checked/wrapping/saturating arithmetic, and LE/BE codecs |
+| `moonnum/dec` | `Dec`, `DecCtx` | Base-10 floating point with `@moonknob.Merge` `DecCtx::resolve`, 8 rounding modes, `Compare`/`Hash`, `rescale`/`normalize`/`to_eng_string`/`format_dec`, decimal trig, and IEEE 754-2019 `Decimal64`/`Decimal128` DPD & BID codecs |
+| `moonnum/iv` | `Iv`, `DecIv`, `Deco`, `Ball` | Interval arithmetic, decorated intervals, IEEE 1788.1 ICP reverse contractors (`rev_add`..`rev_abs`), and rigorous midpoint-radius balls (`Ball`) |
+| `moonnum/alg` | `Semiring`..`OrderedField`, `Mod`, `Zp64`, `Mont64`, `MontBig`, `Gf2k`, `Gfpk`, `Gauss`, `hnf`, `snf`, `lll_reduce`, `Poly[T]`, `AlgReal`, `MPoly[T]` | Algebraic traits, 64-bit & arbitrary-precision Montgomery domains + `O(N log N)` NTT, binary/prime Galois fields & Berlekamp-Massey, HNF/SNF/Diophantine/LLL, resultants, Descartes/VCA isolation, and exact real algebraic field closure |
+| `moonnum/laws` | `law_*` | 14 Z3-proved `proof_ensure` numeric and algebraic invariants (`moon prove src/laws`) |
 
 ```moonbit
 test "subpackages overview" {

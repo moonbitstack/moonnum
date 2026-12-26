@@ -8,95 +8,241 @@ import {
 }
 
 // Values
+pub let i128_max : I128
+
+pub let i128_min : I128
+
+pub let i256_max : I256
+
+pub let i256_min : I256
+
 pub let u128_max : U128
+
+pub let u256_max : U256
 
 // Errors
 
 // Types and methods
-#derive(Compare, Eq)
+#derive(Eq, Hash)
 pub struct I128 {
-  inner : @bigint.BigInt
+  hi : UInt64
+  lo : UInt64
 }
 pub fn I128::add_out(Self, Self) -> @flag.Out[Self]
+pub fn I128::bit_and(Self, Self) -> Self
+pub fn I128::bit_not(Self) -> Self
+pub fn I128::bit_or(Self, Self) -> Self
+pub fn I128::bit_xor(Self, Self) -> Self
+pub fn I128::checked_add(Self, Self) -> Self?
+pub fn I128::checked_div(Self, Self) -> Self?
+pub fn I128::checked_mul(Self, Self) -> Self?
+pub fn I128::checked_neg(Self) -> Self?
+pub fn I128::checked_sub(Self, Self) -> Self?
+pub fn I128::clz(Self) -> Int32
+pub fn I128::ctz(Self) -> Int32
 pub fn I128::div_rem(Self, Self) -> (Self, Self) raise @moonnum.Refused
+pub fn I128::from_be_bytes(BytesView) -> Self raise @moonnum.Refused
+pub fn I128::from_le_bytes(BytesView) -> Self raise @moonnum.Refused
 pub fn I128::mul_out(Self, Self) -> @flag.Out[Self]
 pub fn I128::of_bigint(@bigint.BigInt) -> Self
 pub fn I128::of_bigint_out(@bigint.BigInt) -> @flag.Out[Self]
 pub fn I128::of_int(Int32) -> Self
+pub fn I128::one() -> Self
 pub fn I128::parse(StringView) -> Self raise @moonnum.Refused
+pub fn I128::popcnt(Self) -> Int32
+pub fn I128::saturating_add(Self, Self) -> Self
+pub fn I128::saturating_mul(Self, Self) -> Self
+pub fn I128::saturating_neg(Self) -> Self
+pub fn I128::saturating_sub(Self, Self) -> Self
+pub fn I128::shl(Self, Int32) -> Self
+pub fn I128::shr(Self, Int32) -> Self
 pub fn I128::sub_out(Self, Self) -> @flag.Out[Self]
+pub fn I128::to_be_bytes(Self) -> Bytes
 pub fn I128::to_bigint(Self) -> @bigint.BigInt
+pub fn I128::to_le_bytes(Self) -> Bytes
 pub fn I128::to_string(Self) -> String
+pub fn I128::wrapping_add(Self, Self) -> Self
+pub fn I128::wrapping_mul(Self, Self) -> Self
+pub fn I128::wrapping_neg(Self) -> Self
+pub fn I128::wrapping_sub(Self, Self) -> Self
+pub fn I128::zero() -> Self
 pub impl Add for I128
+pub impl BitAnd for I128
+pub impl BitOr for I128
+pub impl BitXOr for I128
+pub impl Compare for I128
+pub impl Default for I128
 pub impl Mul for I128
 pub impl Neg for I128
+pub impl Shl for I128
 pub impl Show for I128
+pub impl Shr for I128
 pub impl Sub for I128
 
-#derive(Compare, Eq)
+#derive(Eq, Hash)
 pub struct I256 {
-  inner : @bigint.BigInt
+  w3 : UInt64
+  w2 : UInt64
+  w1 : UInt64
+  w0 : UInt64
 }
 pub fn I256::add_out(Self, Self) -> @flag.Out[Self]
+pub fn I256::bit_and(Self, Self) -> Self
+pub fn I256::bit_not(Self) -> Self
+pub fn I256::bit_or(Self, Self) -> Self
+pub fn I256::bit_xor(Self, Self) -> Self
+pub fn I256::checked_add(Self, Self) -> Self?
+pub fn I256::checked_div(Self, Self) -> Self?
+pub fn I256::checked_mul(Self, Self) -> Self?
+pub fn I256::checked_neg(Self) -> Self?
+pub fn I256::checked_sub(Self, Self) -> Self?
+pub fn I256::clz(Self) -> Int32
+pub fn I256::ctz(Self) -> Int32
 pub fn I256::div_rem(Self, Self) -> (Self, Self) raise @moonnum.Refused
+pub fn I256::from_be_bytes(BytesView) -> Self raise @moonnum.Refused
+pub fn I256::from_le_bytes(BytesView) -> Self raise @moonnum.Refused
 pub fn I256::mul_out(Self, Self) -> @flag.Out[Self]
 pub fn I256::of_bigint(@bigint.BigInt) -> Self
 pub fn I256::of_bigint_out(@bigint.BigInt) -> @flag.Out[Self]
 pub fn I256::of_int(Int32) -> Self
+pub fn I256::one() -> Self
 pub fn I256::parse(StringView) -> Self raise @moonnum.Refused
+pub fn I256::popcnt(Self) -> Int32
+pub fn I256::saturating_add(Self, Self) -> Self
+pub fn I256::saturating_mul(Self, Self) -> Self
+pub fn I256::saturating_neg(Self) -> Self
+pub fn I256::saturating_sub(Self, Self) -> Self
+pub fn I256::shl(Self, Int32) -> Self
+pub fn I256::shr(Self, Int32) -> Self
 pub fn I256::sub_out(Self, Self) -> @flag.Out[Self]
+pub fn I256::to_be_bytes(Self) -> Bytes
 pub fn I256::to_bigint(Self) -> @bigint.BigInt
+pub fn I256::to_le_bytes(Self) -> Bytes
 pub fn I256::to_string(Self) -> String
+pub fn I256::wrapping_add(Self, Self) -> Self
+pub fn I256::wrapping_mul(Self, Self) -> Self
+pub fn I256::wrapping_neg(Self) -> Self
+pub fn I256::wrapping_sub(Self, Self) -> Self
+pub fn I256::zero() -> Self
 pub impl Add for I256
+pub impl BitAnd for I256
+pub impl BitOr for I256
+pub impl BitXOr for I256
+pub impl Compare for I256
+pub impl Default for I256
 pub impl Mul for I256
 pub impl Neg for I256
+pub impl Shl for I256
 pub impl Show for I256
+pub impl Shr for I256
 pub impl Sub for I256
 
-#derive(Compare, Eq)
+#derive(Eq, Hash)
 pub struct U128 {
-  inner : @bigint.BigInt
+  hi : UInt64
+  lo : UInt64
 }
 pub fn U128::add_out(Self, Self) -> @flag.Out[Self]
 pub fn U128::bit_and(Self, Self) -> Self
+pub fn U128::bit_not(Self) -> Self
 pub fn U128::bit_or(Self, Self) -> Self
 pub fn U128::bit_xor(Self, Self) -> Self
+pub fn U128::checked_add(Self, Self) -> Self?
+pub fn U128::checked_div(Self, Self) -> Self?
+pub fn U128::checked_mul(Self, Self) -> Self?
+pub fn U128::checked_sub(Self, Self) -> Self?
+pub fn U128::clz(Self) -> Int32
+pub fn U128::ctz(Self) -> Int32
 pub fn U128::div_rem(Self, Self) -> (Self, Self) raise @moonnum.Refused
+pub fn U128::from_be_bytes(BytesView) -> Self raise @moonnum.Refused
+pub fn U128::from_le_bytes(BytesView) -> Self raise @moonnum.Refused
+pub fn U128::from_parts(UInt64, UInt64) -> Self
 pub fn U128::mul_out(Self, Self) -> @flag.Out[Self]
 pub fn U128::of_bigint(@bigint.BigInt) -> Self
 pub fn U128::of_bigint_out(@bigint.BigInt) -> @flag.Out[Self]
 pub fn U128::of_int(Int32) -> Self
+pub fn U128::one() -> Self
 pub fn U128::parse(StringView) -> Self raise @moonnum.Refused
+pub fn U128::popcnt(Self) -> Int32
 pub fn U128::saturating_add(Self, Self) -> Self
+pub fn U128::saturating_mul(Self, Self) -> Self
 pub fn U128::saturating_sub(Self, Self) -> Self
+pub fn U128::shl(Self, Int32) -> Self
+pub fn U128::shr(Self, Int32) -> Self
 pub fn U128::sub_out(Self, Self) -> @flag.Out[Self]
+pub fn U128::to_be_bytes(Self) -> Bytes
 pub fn U128::to_bigint(Self) -> @bigint.BigInt
+pub fn U128::to_le_bytes(Self) -> Bytes
 pub fn U128::to_string(Self) -> String
 pub fn U128::wrapping_add(Self, Self) -> Self
 pub fn U128::wrapping_mul(Self, Self) -> Self
 pub fn U128::wrapping_sub(Self, Self) -> Self
+pub fn U128::zero() -> Self
 pub impl Add for U128
+pub impl BitAnd for U128
+pub impl BitOr for U128
+pub impl BitXOr for U128
+pub impl Compare for U128
+pub impl Default for U128
 pub impl Mul for U128
+pub impl Shl for U128
 pub impl Show for U128
+pub impl Shr for U128
 pub impl Sub for U128
 
-#derive(Compare, Eq)
+#derive(Eq, Hash)
 pub struct U256 {
-  inner : @bigint.BigInt
+  w3 : UInt64
+  w2 : UInt64
+  w1 : UInt64
+  w0 : UInt64
 }
 pub fn U256::add_out(Self, Self) -> @flag.Out[Self]
+pub fn U256::bit_and(Self, Self) -> Self
+pub fn U256::bit_not(Self) -> Self
+pub fn U256::bit_or(Self, Self) -> Self
+pub fn U256::bit_xor(Self, Self) -> Self
+pub fn U256::checked_add(Self, Self) -> Self?
+pub fn U256::checked_div(Self, Self) -> Self?
+pub fn U256::checked_mul(Self, Self) -> Self?
+pub fn U256::checked_sub(Self, Self) -> Self?
+pub fn U256::clz(Self) -> Int32
+pub fn U256::ctz(Self) -> Int32
 pub fn U256::div_rem(Self, Self) -> (Self, Self) raise @moonnum.Refused
+pub fn U256::from_be_bytes(BytesView) -> Self raise @moonnum.Refused
+pub fn U256::from_le_bytes(BytesView) -> Self raise @moonnum.Refused
+pub fn U256::from_parts(UInt64, UInt64, UInt64, UInt64) -> Self
 pub fn U256::mul_out(Self, Self) -> @flag.Out[Self]
 pub fn U256::of_bigint(@bigint.BigInt) -> Self
 pub fn U256::of_bigint_out(@bigint.BigInt) -> @flag.Out[Self]
 pub fn U256::of_int(Int32) -> Self
+pub fn U256::one() -> Self
 pub fn U256::parse(StringView) -> Self raise @moonnum.Refused
+pub fn U256::popcnt(Self) -> Int32
+pub fn U256::saturating_add(Self, Self) -> Self
+pub fn U256::saturating_mul(Self, Self) -> Self
+pub fn U256::saturating_sub(Self, Self) -> Self
+pub fn U256::shl(Self, Int32) -> Self
+pub fn U256::shr(Self, Int32) -> Self
 pub fn U256::sub_out(Self, Self) -> @flag.Out[Self]
+pub fn U256::to_be_bytes(Self) -> Bytes
 pub fn U256::to_bigint(Self) -> @bigint.BigInt
+pub fn U256::to_le_bytes(Self) -> Bytes
 pub fn U256::to_string(Self) -> String
+pub fn U256::wrapping_add(Self, Self) -> Self
+pub fn U256::wrapping_mul(Self, Self) -> Self
+pub fn U256::wrapping_sub(Self, Self) -> Self
+pub fn U256::zero() -> Self
 pub impl Add for U256
+pub impl BitAnd for U256
+pub impl BitOr for U256
+pub impl BitXOr for U256
+pub impl Compare for U256
+pub impl Default for U256
 pub impl Mul for U256
+pub impl Shl for U256
 pub impl Show for U256
+pub impl Shr for U256
 pub impl Sub for U256
 
 // Type aliases

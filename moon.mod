@@ -1,6 +1,6 @@
 name = "moonbitstack/moonnum"
 
-version = "0.6.1"
+version = "0.7.0"
 
 readme = "README.md"
 
@@ -26,6 +26,7 @@ keywords = [
   "infinity",
   "rounding",
   "decimal",
+  "decimal128",
   "transcendental",
   "exp",
   "ln",
@@ -48,8 +49,15 @@ keywords = [
   "python",
   "gmp",
   "mpfr",
-  "decimal",
   "num-bigint",
+  "interval-arithmetic",
+  "ball-arithmetic",
+  "galois-field",
+  "ntt",
+  "lll",
+  "microscaling",
+  "mxfp8",
+  "smith-normal-form",
 ]
 
 description = "Python's numbers for MoonBit."
@@ -59,5 +67,6 @@ source = "src"
 preferred_target = "wasm-gc"
 
 import {
+  "moonbitstack/moonknob@0.5.0",
   "moonbitstack/moonvar@0.5.0",
 }

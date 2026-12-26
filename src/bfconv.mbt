@@ -1,8 +1,7 @@
 // Copyright 2026 Leo Cheng
 // SPDX-License-Identifier: Apache-2.0
 
-// The value in the other shapes this library and the host already speak: an
-// integer, a fixed-point number, a double.
+// Conversions between BigFloat and Double, Fixed, and BigInt, plus parity helpers.
 
 ///|
 /// A double as a value, exactly.
@@ -86,7 +85,6 @@ pub fn BigFloat::to_bigint(
 }
 
 ///|
-/// `mantissa / 2^places` rounded to an integer in the given direction.
 fn round_to_integer(
   mantissa : @bigint.BigInt,
   places : Int32,
@@ -106,6 +104,9 @@ fn round_to_integer(
   let order = dropped.compare(half)
   let bump = match rounding {
     Nearest => order > 0 || (order == 0 && q.ctz() == 0)
+    TiesToAway => order >= 0
+    TiesToZero => order > 0
+    Round05Up => q.is_zero() || q.ctz() > 0
     Floor => negative
     Ceiling => !negative
     Down => false
@@ -137,8 +138,6 @@ pub fn BigFloat::to_double(self : BigFloat) -> Double {
   }
   let lead = self.exponent.to_int64() +
     magnitude(self.mantissa).bit_length().to_int64()
-  // Outside this window no double is anywhere near the value: above it every
-  // finite double is smaller, and below it every one that is not zero is larger.
   if lead > 1025 {
     return if self.mantissa < 0N { -@double.infinity } else { @double.infinity }
   }
@@ -147,4 +146,194 @@ pub fn BigFloat::to_double(self : BigFloat) -> Double {
   }
   let (negative, top, bottom) = ratio_of(self)
   ratio_to_double(negative, top, bottom)
+}
+
+///|
+/// Whether the value is an exact whole number.
+fn is_whole(value : BigFloat) -> Bool {
+  if !value.is_finite() {
+    return false
+  }
+  if value.mantissa.is_zero() || value.exponent >= 0 {
+    return true
+  }
+  let drop = 0 - value.exponent
+  let top = magnitude(value.mantissa)
+  if drop >= top.bit_length() {
+    return false
+  }
+  top >> drop << drop == top
+}
+
+///|
+/// Whether a whole value is odd.
+fn is_odd_whole(value : BigFloat) -> Bool {
+  if !is_whole(value) || value.mantissa.is_zero() {
+    return false
+  }
+  if value.exponent > 0 {
+    return false
+  }
+  let top = magnitude(value.mantissa)
+  if value.exponent == 0 {
+    return top.ctz() == 0
+  }
+  let drop = 0 - value.exponent
+  if drop >= top.bit_length() {
+    return false
+  }
+  ((top >> drop) & 1N) == 1N
+}
+
+///|
+/// Construct `mantissa * 2^exponent` rounded to `context`.
+pub fn BigFloat::from_parts(
+  mantissa : @bigint.BigInt,
+  exponent : Int32,
+  context? : Context,
+) -> BigFloat {
+  let c = context_of(context, context_default)
+  rounded_at(mantissa, exponent, c.precision, c.rounding, false)
+}
+
+///|
+/// Scale a finite `BigFloat` by `2^shift` without rounding.
+pub fn BigFloat::ldexp(self : BigFloat, shift : Int32) -> BigFloat {
+  match self.kind {
+    Finite =>
+      if self.mantissa.is_zero() {
+        self
+      } else {
+        { ..self, exponent: self.exponent + shift, }
+      }
+    _ => self
+  }
+}
+
+///|
+/// The sum of `a` and `b` at this width and rounding.
+pub fn Context::add(self : Context, a : BigFloat, b : BigFloat) -> BigFloat {
+  add_rounded(a, b, self)
+}
+
+///|
+/// The difference of `a` and `b` at this width and rounding.
+pub fn Context::sub(self : Context, a : BigFloat, b : BigFloat) -> BigFloat {
+  sub_rounded(a, b, self)
+}
+
+///|
+/// The product of `a` and `b` at this width and rounding.
+pub fn Context::mul(self : Context, a : BigFloat, b : BigFloat) -> BigFloat {
+  mul_rounded(a, b, self)
+}
+
+///|
+/// The quotient of `a` and `b` at this width and rounding, answering `±inf` and
+/// `nan` where that is the answer.
+pub fn Context::div(self : Context, a : BigFloat, b : BigFloat) -> BigFloat {
+  quotient(a, b, self)
+}
+
+///|
+/// The quotient of `a` and `b`, raising `ZeroDivision` for a zero divisor.
+pub fn Context::divide(
+  self : Context,
+  a : BigFloat,
+  b : BigFloat,
+) -> BigFloat raise Refused {
+  if b.is_zero() {
+    raise ZeroDivision
+  }
+  quotient(a, b, self)
+}
+
+///|
+/// Least representable `BigFloat` strictly greater than `self` at `context`
+/// precision (stepping by 1 ULP in the significand grid).
+pub fn BigFloat::next_up(self : BigFloat, context? : Context) -> BigFloat {
+  let ctx = context_of(context, inherited_unary(self))
+  let prec = ctx.precision
+  match self.kind {
+    NotANumber => nan_at(prec)
+    PositiveInfinity => infinity_at(false, prec)
+    NegativeInfinity => finite_at(-((1N << prec) - 1N), 0, prec)
+    Finite => {
+      if self.mantissa.is_zero() {
+        return finite_at(1N, -prec, prec)
+      }
+      let cur = rounded_at(
+        self.mantissa,
+        self.exponent,
+        prec,
+        Rounding::Nearest,
+        false,
+      )
+      let mag = magnitude(cur.mantissa)
+      let shift = prec - mag.bit_length()
+      let aligned = if shift > 0 { mag << shift } else { mag }
+      let exp = if shift > 0 { cur.exponent - shift } else { cur.exponent }
+      if cur.mantissa > 0N {
+        rounded_at(aligned + 1N, exp, prec, Rounding::Ceiling, false)
+      } else if aligned == 1N << (prec - 1) {
+        rounded_at(
+          -((aligned << 1) - 1N),
+          exp - 1,
+          prec,
+          Rounding::Ceiling,
+          false,
+        )
+      } else {
+        rounded_at(-(aligned - 1N), exp, prec, Rounding::Ceiling, false)
+      }
+    }
+  }
+}
+
+///|
+/// Greatest representable `BigFloat` strictly less than `self` at `context` precision.
+pub fn BigFloat::next_down(self : BigFloat, context? : Context) -> BigFloat {
+  neg_special(neg_special(self).next_up(context?))
+}
+
+///|
+/// `-1`, `0` or `1`: the sign of the value, and `0` where there is no sign to
+/// give, as for a NaN.
+pub fn BigFloat::sign(self : BigFloat) -> Int32 {
+  match self.kind {
+    Finite =>
+      if self.mantissa.is_zero() {
+        0
+      } else if self.mantissa < 0N {
+        -1
+      } else {
+        1
+      }
+    NegativeInfinity => -1
+    PositiveInfinity => 1
+    NotANumber => 0
+  }
+}
+
+///|
+/// The absolute value, at the same width.
+pub fn BigFloat::abs(self : BigFloat) -> BigFloat {
+  match self.kind {
+    Finite => finite_at(magnitude(self.mantissa), self.exponent, self.precision)
+    PositiveInfinity => self
+    NegativeInfinity => infinity_at(false, self.precision)
+    NotANumber => self
+  }
+}
+
+///|
+/// The value at another width and rounding, which is what `Context` is for at
+/// the point where a caller wants to fix a width once and pass values through it.
+pub fn BigFloat::round(self : BigFloat, context? : Context) -> BigFloat {
+  let c = context_of(context, inherited_unary(self))
+  match self.kind {
+    Finite =>
+      rounded_at(self.mantissa, self.exponent, c.precision, c.rounding, false)
+    _ => { ..self, precision: c.precision, }
+  }
 }

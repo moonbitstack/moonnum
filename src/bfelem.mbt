@@ -263,45 +263,6 @@ pub fn BigFloat::log1p(self : BigFloat, context? : Context) -> BigFloat {
 }
 
 ///|
-/// Whether the value is a whole number.
-fn is_whole(value : BigFloat) -> Bool {
-  if !value.is_finite() {
-    return false
-  }
-  if value.mantissa.is_zero() || value.exponent >= 0 {
-    return true
-  }
-  let drop = 0 - value.exponent
-  let top = magnitude(value.mantissa)
-  if drop >= top.bit_length() {
-    return false
-  }
-  top >> drop << drop == top
-}
-
-///|
-/// Whether a whole value is odd, which is what decides the sign of a negative
-/// base raised to it.
-fn is_odd_whole(value : BigFloat) -> Bool {
-  if !is_whole(value) || value.mantissa.is_zero() {
-    return false
-  }
-  if value.exponent > 0 {
-    // Every doubling makes it even.
-    return false
-  }
-  let top = magnitude(value.mantissa)
-  if value.exponent == 0 {
-    return top.ctz() == 0
-  }
-  let drop = 0 - value.exponent
-  if drop >= top.bit_length() {
-    return false
-  }
-  ((top >> drop) & 1N) == 1N
-}
-
-///|
 /// `base ^ exponent`, through `exp(exponent * ln base)` with the cases a real
 /// power cannot take written out.
 fn pow_at(base : BigFloat, exponent : BigFloat, precision : Int32) -> BigFloat {
